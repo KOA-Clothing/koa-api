@@ -1,11 +1,18 @@
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Postgres(Supabase)
+var connectionString = builder.Configuration.GetConnectionString("SupabaseDBConnection");
+
+// Build Npgsql Data Source with Dynamic JSON enabled
+var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
+dataSourceBuilder.EnableDynamicJson();
+var dataSource = dataSourceBuilder.Build();
+// Pass the data source to DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("SupabaseConnection")));
+    options.UseNpgsql(dataSource));
 
 // Add services to the container.
 
@@ -14,6 +21,14 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Apply migrations and seed data
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.MigrateAsync(); // Apply migrations
+    await DbInitializer.SeedAsync(dbContext); // Seed roles (and other data)
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
