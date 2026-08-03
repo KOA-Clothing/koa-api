@@ -55,6 +55,19 @@ namespace Infrastructure.Persistence
                         CreatedAt = DateTimeOffset.UtcNow,
                         UpdatedAt = DateTimeOffset.UtcNow
                     },
+                    new Role
+                    {
+                        Id = Guid.NewGuid(),
+                        Name = "Customer",
+                        Description = "Regular customer with limited permissions",
+                        Permissions = new Dictionary<string, bool>
+                        {
+                            //wild card to access all customer related functionalities
+                            { "Customer:access", true }
+                        },
+                        CreatedAt = DateTimeOffset.UtcNow,
+                        UpdatedAt = DateTimeOffset.UtcNow
+                    },
                 };
                 await context.Roles.AddRangeAsync(roles);
                 await context.SaveChangesAsync();

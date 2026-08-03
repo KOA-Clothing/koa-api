@@ -1,0 +1,13 @@
+﻿using Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Domain.Interfaces.Repositories
+{
+    public interface IUserRepository
+    {
+        Task<bool> IsEmailExistAsync(string email, CancellationToken ct = default);
+        Task<User?> AddAsync(User user, CancellationToken ct = default);
+    }
+}

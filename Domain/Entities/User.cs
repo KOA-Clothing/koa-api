@@ -54,7 +54,11 @@ namespace Domain.Entities
         public DateTimeOffset? DeletedAt { get; set; }
 
         // Navigation Properties
+        [ForeignKey(nameof(RoleId))]
+        public Role Role { get; set; } = null!;
+
         public ICollection<Address> Addresses { get; set; } = new List<Address>();
+
         public ICollection<PhoneNumber> PhoneNumbers { get; set; } = new List<PhoneNumber>();
     }
 }

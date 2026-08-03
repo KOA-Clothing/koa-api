@@ -1,4 +1,12 @@
+using Application.Authentication.Commands.Register;
+using Domain.Behaviors;
+using Domain.Interfaces;
+using Domain.Interfaces.Repositories;
+using FluentValidation;
 using Infrastructure.Persistence;
+using Infrastructure.Repositories;
+using Infrastructure.Services;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -14,10 +22,24 @@ var dataSource = dataSourceBuilder.Build();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(dataSource));
 
+
+
 // Add services to the container.
+builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+
+// Register Repositories
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+// Register Validators
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RegisterUserHandler).Assembly));
+builder.Services.AddValidatorsFromAssembly(typeof(RegisterUserCommand).Assembly);
+
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
