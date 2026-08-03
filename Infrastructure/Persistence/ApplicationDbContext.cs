@@ -1,0 +1,53 @@
+﻿using Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq.Expressions;
+using System.Net;
+using System.Text;
+
+namespace Infrastructure.Persistence
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
+
+        public DbSet<User> Users { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<Address> Addresses { get; set; }
+        public DbSet<PhoneNumber> PhoneNumbers { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+            // Dynamic Reflection Loop for Soft-Delete Filter
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                var deletedAtProperty = entityType.FindProperty("DeletedAt");
+
+                if (deletedAtProperty != null && deletedAtProperty.ClrType == typeof(DateTimeOffset?))
+                {
+                    var parameter = Expression.Parameter(entityType.ClrType, "e");
+
+                    var efPropertyMethod = typeof(EF).GetMethod(nameof(EF.Property))!
+                        .MakeGenericMethod(typeof(DateTimeOffset?));
+
+                    var propertyAccess = Expression.Call(
+                        efPropertyMethod,
+                        parameter,
+                        Expression.Constant("DeletedAt")
+                    );
+
+                    var nullConstant = Expression.Constant(null, typeof(DateTimeOffset?));
+                    var comparison = Expression.Equal(propertyAccess, nullConstant);
+                    var lambdaExpression = Expression.Lambda(comparison, parameter);
+
+                    modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambdaExpression);
+                }
+            }
+        }
+    }
+}

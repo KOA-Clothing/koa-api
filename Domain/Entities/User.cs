@@ -1,0 +1,60 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text;
+
+namespace Domain.Entities
+{
+    [Table("users")]
+    public class User
+    {
+        [Key]
+        [Column("id")]
+        public Guid Id { get; set; } = Guid.NewGuid();
+
+        [Required]
+        [StringLength(255)]
+        [Column("email")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(255)]
+        [Column("password_hash")]
+        public string PasswordHash { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(50)]
+        [Column("first_name")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(50)]
+        [Column("last_name")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required]
+        [Column("role_id")]
+        public Guid RoleId { get; set; }
+
+        [Column("is_active")]
+        public bool IsActive { get; set; } = true;
+
+        [Column("is_verified")]
+        public bool IsVerified { get; set; } = false;
+
+        [Column("created_at")]
+        public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+        [Column("updated_at")]
+        public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+        // Soft-delete
+        [Column("deleted_at")]
+        public DateTimeOffset? DeletedAt { get; set; }
+
+        // Navigation Properties
+        public ICollection<Address> Addresses { get; set; } = new List<Address>();
+        public ICollection<PhoneNumber> PhoneNumbers { get; set; } = new List<PhoneNumber>();
+    }
+}
