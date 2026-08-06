@@ -1,3 +1,5 @@
+using Application.Authentication.Commands.Login;
+using Application.Authentication.Commands.Refresh;
 using Application.Authentication.Commands.Register;
 using Domain.Behaviors;
 using Domain.Configurations;
@@ -65,6 +67,10 @@ builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 // Register Validators
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RegisterUserHandler).Assembly));
 builder.Services.AddValidatorsFromAssembly(typeof(RegisterUserCommand).Assembly);
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(LoginHandler).Assembly));
+builder.Services.AddValidatorsFromAssembly(typeof(LoginCommand).Assembly);
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RefreshHandler).Assembly));
+builder.Services.AddValidatorsFromAssembly(typeof(RefreshCommand).Assembly);
 
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
