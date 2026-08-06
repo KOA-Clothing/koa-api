@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Infrastructure.Persistence.Configurations
 {
-    internal class PhoneNumberConfiguration : IEntityTypeConfiguration<PhoneNumber>
+    public class PhoneNumberConfiguration : IEntityTypeConfiguration<PhoneNumber>
     {
         public void Configure(EntityTypeBuilder<PhoneNumber> builder)
         {

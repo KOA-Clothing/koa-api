@@ -28,5 +28,19 @@ namespace Infrastructure.Repositories
         {
             return await _dbContext.Users.AnyAsync(u => u.Email == email, ct);
         }
+
+        public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
+        {
+            return await _dbContext.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.Email == email, ct);
+        }
+
+        public async Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        {
+            return await _dbContext.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.Id == id, ct);
+        }
     }
 }

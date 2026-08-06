@@ -20,6 +20,7 @@ namespace Domain.Behaviors
         public const string DefaultRoleNotSet = "DEFAULT_ROLE_NOT_SET";
         public const string InvalidToken = "INVALID_TOKEN";
         public const string RegistrationFailed = "REGISTRATION_FAILED";
+        public const string FailedToGenerateRefreshToken = "FAILED_TO_GENERATE_REFRESH_TOKEN";
 
         // Validation (Input errors)
         public const string ValidationFailed = "VALIDATION_FAILED";
