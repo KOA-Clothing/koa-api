@@ -59,5 +59,7 @@ namespace Domain.Entities
         public ICollection<Address> Addresses { get; set; } = new List<Address>();
 
         public ICollection<PhoneNumber> PhoneNumbers { get; set; } = new List<PhoneNumber>();
+
+        public ICollection<EmailVerification> EmailVerifications { get; set; } = new List<EmailVerification>();
     }
 }

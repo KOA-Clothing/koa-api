@@ -42,5 +42,12 @@ namespace Infrastructure.Repositories
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.Id == id, ct);
         }
+
+        public async Task<User?> UpdateAsync(User user, CancellationToken ct = default)
+        {
+            _dbContext.Users.Update(user);
+            await _dbContext.SaveChangesAsync(ct);
+            return user;
+        }
     }
 }

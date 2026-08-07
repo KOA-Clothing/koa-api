@@ -156,6 +156,51 @@ namespace Infrastructure.Migrations
                     b.ToTable("audit_logs");
                 });
 
+            modelBuilder.Entity("Domain.Entities.EmailVerification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("token_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid?>("UserId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("VerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_email_verifications_token_hash");
+
+                    b.HasIndex("UserId1");
+
+                    b.HasIndex("UserId", "VerifiedAt", "ExpiresAt")
+                        .HasDatabaseName("ix_email_verifications_user_id_verified_expires");
+
+                    b.ToTable("email_verifications");
+                });
+
             modelBuilder.Entity("Domain.Entities.PhoneNumber", b =>
                 {
                     b.Property<Guid>("Id")
@@ -400,6 +445,21 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.EmailVerification", b =>
+                {
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", null)
+                        .WithMany("EmailVerifications")
+                        .HasForeignKey("UserId1");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.PhoneNumber", b =>
                 {
                     b.HasOne("Domain.Entities.User", "User")
@@ -443,6 +503,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Addresses");
 
                     b.Navigation("AuditLogs");
+
+                    b.Navigation("EmailVerifications");
 
                     b.Navigation("PhoneNumbers");
                 });

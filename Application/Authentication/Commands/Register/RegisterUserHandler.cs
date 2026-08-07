@@ -3,6 +3,7 @@ using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using MediatR;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace Application.Authentication.Commands.Register
@@ -14,13 +15,21 @@ namespace Application.Authentication.Commands.Register
         private readonly IPasswordHasher _passwordHasher;
         private readonly IUserContext _userContext;
         private readonly IAuditLogRepository _auditLogRepository;
+        private readonly IEmailService _emailService;
+        private readonly ITokenService _tokenService;
+        private readonly IEmailVerificationRepository _emailVerificationRepository;
+        private readonly ISha256HashingService _sha256HashingService;
 
         public RegisterUserHandler(
             IUserRepository userRepository,
             IRoleRepository roleRepository,
             IPasswordHasher passwordHasher,
             IUserContext userContext,
-            IAuditLogRepository auditLogRepository
+            IAuditLogRepository auditLogRepository,
+            IEmailService emailService,
+            ITokenService tokenService,
+            IEmailVerificationRepository emailVerificationRepository,
+            ISha256HashingService sha256HashingService
             )
         {
             _userRepository = userRepository;
@@ -28,6 +37,10 @@ namespace Application.Authentication.Commands.Register
             _passwordHasher = passwordHasher;
             _userContext = userContext;
             _auditLogRepository = auditLogRepository;
+            _emailService = emailService;
+            _tokenService = tokenService;
+            _emailVerificationRepository = emailVerificationRepository;
+            _sha256HashingService = sha256HashingService;
         }
 
         public async Task<Result<RegisterUserResponse>> Handle(RegisterUserCommand request, CancellationToken ct)
@@ -86,6 +99,41 @@ namespace Application.Authentication.Commands.Register
                 IpAddress = clientIp,
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
+
+            var emailVerificationToken = _tokenService.GenerateEmailVerificationToken();
+            var emailVerificationTokenHash = _sha256HashingService.ComputeHash(emailVerificationToken);
+            var isEmailSent = await _emailService.SendVerificationEmailAsync(newUser.Email, emailVerificationToken, ct);
+            
+            if(isEmailSent)
+            {
+                var emailVerification = await _emailVerificationRepository.AddAsync(new EmailVerification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = newUser.Id,
+                    TokenHash = emailVerificationTokenHash,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    ExpiresAt = DateTimeOffset.UtcNow.AddHours(24),
+                }, ct);
+
+                var verificationAuditLogValues = JsonSerializer.Serialize(new
+                {
+                    Email = newUser.Email,
+                    createdAt = emailVerification.CreatedAt,
+                    ExpiresAt = emailVerification.ExpiresAt
+                });
+
+                await _auditLogRepository.AddAsync(new AuditLog
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = newUser.Id,
+                    Action = AuditLogActions.EmailVerificationSent,
+                    EntityId = emailVerification.Id,
+                    Values = verificationAuditLogValues,
+                    Description = $"Email verification sent to {newUser.Email}.",
+                    IpAddress = clientIp,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                }, ct);
+            }
 
             return Result<RegisterUserResponse>.Success(new RegisterUserResponse
             {

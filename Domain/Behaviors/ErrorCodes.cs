@@ -21,6 +21,7 @@ namespace Domain.Behaviors
         public const string InvalidToken = "INVALID_TOKEN";
         public const string RegistrationFailed = "REGISTRATION_FAILED";
         public const string FailedToGenerateRefreshToken = "FAILED_TO_GENERATE_REFRESH_TOKEN";
+        public const string TokenAlreadyVerified = "TOKEN_ALREADY_VERIFIED";
 
         // Validation (Input errors)
         public const string ValidationFailed = "VALIDATION_FAILED";

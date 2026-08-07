@@ -9,5 +9,6 @@ namespace Domain.Interfaces
     {
         string GenerateAccessToken(User user);
         string GenerateRefreshToken();
+        string GenerateEmailVerificationToken();
     }
 }

@@ -10,5 +10,7 @@ namespace Domain.Behaviors
         public const string UserLoggedOut = "User Logged out";
         public const string UserRegistered = "New User Registered";
         public const string TokenRefreshed = "New Access Token Issued";
+        public const string EmailVerificationSent = "Email Verification Token Sent";
+        public const string EmailVerified = "Email Verified";
     }
 }

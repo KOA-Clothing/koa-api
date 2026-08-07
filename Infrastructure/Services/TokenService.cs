@@ -73,5 +73,13 @@ namespace Infrastructure.Services
             rng.GetBytes(randomNumber);
             return Base64Url.EncodeToString(randomNumber);
         }
+
+        public string GenerateEmailVerificationToken()
+        {
+            var randomNumber = new byte[32];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(randomNumber);
+            return Base64Url.EncodeToString(randomNumber);
+        }
     }
 }

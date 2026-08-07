@@ -3,6 +3,7 @@ using Application.Authentication.Commands.Login;
 using Application.Authentication.Commands.Logout;
 using Application.Authentication.Commands.Refresh;
 using Application.Authentication.Commands.Register;
+using Application.Authentication.Commands.VerifyEmail;
 using Application.Authentication.Queries.Me;
 using Domain.Interfaces;
 using MediatR;
@@ -100,6 +101,14 @@ namespace Api.Controllers
                 });
             }
 
+            return result.ToActionResult();
+        }
+
+        [HttpPost("verify-email")]
+        [AllowAnonymous]
+        public async Task<IActionResult> VerifyEmail(VerifyEmailCommand command, CancellationToken ct)
+        {
+            var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
     }
