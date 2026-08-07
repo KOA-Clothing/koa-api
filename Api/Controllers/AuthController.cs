@@ -1,9 +1,9 @@
 ﻿using Api.Extensions;
 using Application.Authentication.Commands.Login;
+using Application.Authentication.Commands.Logout;
 using Application.Authentication.Commands.Refresh;
 using Application.Authentication.Commands.Register;
 using Application.Authentication.Queries.Me;
-using Domain.Behaviors;
 using Domain.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -17,12 +17,20 @@ namespace Api.Controllers
     {
         private readonly IMediator _mediator;
         private readonly IUserContext _userContext;
+        private readonly IConfiguration _configuration;
 
-        public AuthController(IMediator mediator, IUserContext userContext)
+        public AuthController(
+            IMediator mediator, 
+            IUserContext userContext,
+            IConfiguration configuration
+            )
         {
             _mediator = mediator;
             _userContext = userContext;
+            _configuration = configuration;
         }
+
+        private string RefreshTokenCookieName => _configuration["JwtSettings:RefreshTokenName"] ?? "KOA-Refresh";
 
         [HttpPost("register")]
         [AllowAnonymous]
@@ -42,7 +50,7 @@ namespace Api.Controllers
             if (result.IsSuccess)
             {
                 Response.Cookies.Append(
-                    "refreshToken",
+                    RefreshTokenCookieName,
                     result.Data.RefreshToken,
                     new CookieOptions
                     {
@@ -74,12 +82,25 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        //[HttpPost("logout")]
-        //[Authorize]
-        //public IActionResult Logout()
-        //{
-        //    Response.Cookies.Delete("refreshToken");
-        //    return Ok(new { message = "Logged out successfully." });
-        //}
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout(CancellationToken ct)
+        {
+            var refreshToken = Request.Cookies[RefreshTokenCookieName];
+            var command = new LogoutCommand { RefreshToken = refreshToken };
+            var result = await _mediator.Send(command, ct);
+
+            if (result.IsSuccess)
+            {
+                Response.Cookies.Delete(RefreshTokenCookieName, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict
+                });
+            }
+
+            return result.ToActionResult();
+        }
     }
 }
