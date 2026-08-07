@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
 
 namespace Domain.Entities
 {
@@ -56,6 +53,8 @@ namespace Domain.Entities
         // Navigation Properties
         [ForeignKey(nameof(RoleId))]
         public Role Role { get; set; } = null!;
+
+        public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
 
         public ICollection<Address> Addresses { get; set; } = new List<Address>();
 

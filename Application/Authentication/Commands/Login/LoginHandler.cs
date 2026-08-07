@@ -8,7 +8,9 @@ using MediatR;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Text;
+using System.Text.Json;
 using static Application.Authentication.Commands.Login.LoginResponse;
 
 namespace Application.Authentication.Commands.Login
@@ -21,6 +23,8 @@ namespace Application.Authentication.Commands.Login
         private readonly ISha256HashingService _sha256HashingService;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
         private readonly JwtSettings _jwtSettings;
+        private readonly IAuditLogRepository _auditLogRepository;
+        private readonly IUserContext _userContext;
 
         public LoginHandler(
             IUserRepository userRepository,
@@ -28,7 +32,9 @@ namespace Application.Authentication.Commands.Login
             ITokenService tokenService,
             ISha256HashingService sha256HashingService,
             IRefreshTokenRepository refreshTokenRepository,
-            IOptions<JwtSettings> jwtSettings
+            IOptions<JwtSettings> jwtSettings,
+            IAuditLogRepository auditLogRepository,
+            IUserContext userContext
             )
         {
             _userRepository = userRepository; 
@@ -37,6 +43,8 @@ namespace Application.Authentication.Commands.Login
             _sha256HashingService = sha256HashingService;
             _refreshTokenRepository = refreshTokenRepository;
             _jwtSettings = jwtSettings.Value;
+            _auditLogRepository = auditLogRepository;
+            _userContext = userContext;
         }
 
         public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken ct)
@@ -78,6 +86,29 @@ namespace Application.Authentication.Commands.Login
             if(newRefreshToken == null) {
                 return Result<LoginResponse>.Failure("Failed to generate refresh token.", ErrorCodes.FailedToGenerateRefreshToken);
             }
+
+            var clientIp = _userContext.GetClientIp();
+
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Email = user.Email,
+                RefresTokenId = newRefreshToken.Id,
+                AccessToken = accessToken,
+                AccessTokenExpiry = DateTimeOffset.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
+                RefreshTokenExpiry = newRefreshToken.ExpiresAt,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                UserId = user.Id,
+                Action = AuditLogActions.UserLoggedin,
+                EntityId = newRefreshToken.Id,
+                Values = auditLogValues,
+                Description = $"User {user.Email} logged in and received new refresh token.",
+                IpAddress = clientIp,
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             var response = new LoginResponse
             {

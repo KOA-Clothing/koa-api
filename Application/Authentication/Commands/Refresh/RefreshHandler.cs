@@ -5,9 +5,7 @@ using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using MediatR;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Text.Json;
 
 namespace Application.Authentication.Commands.Refresh
 {
@@ -18,13 +16,17 @@ namespace Application.Authentication.Commands.Refresh
         private readonly ITokenService _tokenService;
         private readonly ISha256HashingService _sha256HashingService;
         private readonly JwtSettings _jwtSettings;
+        private readonly IAuditLogRepository _auditLogRepository;
+        private readonly IUserContext _userContext;
 
         public RefreshHandler(
             IRefreshTokenRepository refreshTokenRepo,
             IUserRepository userRepository,
             ITokenService tokenService,
             ISha256HashingService sha256HashingService,
-            IOptions<JwtSettings> jwtOptions
+            IOptions<JwtSettings> jwtOptions,
+            IAuditLogRepository auditLogRepository,
+            IUserContext userContext
             )
         {
             _refreshTokenRepo = refreshTokenRepo;
@@ -32,6 +34,8 @@ namespace Application.Authentication.Commands.Refresh
             _sha256HashingService = sha256HashingService;
             _tokenService = tokenService;
             _jwtSettings = jwtOptions.Value;
+            _auditLogRepository = auditLogRepository;
+            _userContext = userContext;
         }
 
         public async Task<Result<RefreshResponse>> Handle(RefreshCommand request, CancellationToken ct)
@@ -50,6 +54,7 @@ namespace Application.Authentication.Commands.Refresh
             {
                 return Result<RefreshResponse>.Failure("Refresh token revoked.", ErrorCodes.InvalidRefreshToken);
             }
+            
             if (storedToken.ExpiresAt < DateTimeOffset.UtcNow)
             {
                 return Result<RefreshResponse>.Failure("Refresh token expired.", ErrorCodes.TokenExpired);
@@ -57,48 +62,38 @@ namespace Application.Authentication.Commands.Refresh
 
             var user = await _userRepository.GetByEmailAsync(storedToken.User.Email, ct);
 
-            if (user == null || !user.IsActive)
+            if (user == null || !user.IsActive || user.DeletedAt != null)
             {
                 return Result<RefreshResponse>.Failure("User not found or inactive.", ErrorCodes.UserNotFound);
             }
 
-            storedToken.RevokedAt = DateTimeOffset.UtcNow;
-
             var newAccessToken = _tokenService.GenerateAccessToken(user);
-            var newRefreshToken = _tokenService.GenerateRefreshToken();
-            var newRefreshTokenHash = _sha256HashingService.ComputeHash(newRefreshToken);
 
-            var newTokenEntity = new RefreshToken
+            var clientIp = _userContext.GetClientIp();
+
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Email = user.Email,
+                RefresTokenId = storedToken.Id,
+                AccessToken = newAccessToken,
+                AccessTokenExpiry = DateTimeOffset.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
             {
                 Id = Guid.NewGuid(),
-                TokenHash = newRefreshTokenHash,
                 UserId = user.Id,
-                IpAddress = request.IpAddress,
-                ExpiresAt = DateTimeOffset.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays),
+                Action = AuditLogActions.TokenRefreshed,
+                EntityId = storedToken.Id,
+                Values = auditLogValues,
+                Description = $"User {user.Email} refreshed their access token.",
+                IpAddress = clientIp,
                 CreatedAt = DateTimeOffset.UtcNow,
-                RevokedAt = null,
-                ReplacedByTokenId = storedToken.Id
-            };
-
-            var revokedToken = await _refreshTokenRepo.UpdateAsync(storedToken, ct);
-
-            if(revokedToken == null)
-            {
-                return Result<RefreshResponse>.Failure("Failed to revoke the old refresh token.", ErrorCodes.FailedToGenerateRefreshToken);
-            }
-
-            var newToken = await _refreshTokenRepo.AddAsync(newTokenEntity, ct);
-
-            if (newToken == null)
-            {
-                return Result<RefreshResponse>.Failure("Failed to generate new refresh token.", ErrorCodes.FailedToGenerateRefreshToken);
-            }
+            }, ct);
 
             return Result<RefreshResponse>.Success(new RefreshResponse
             {
                 AccessToken = newAccessToken,
-                RefreshToken = newRefreshToken,
-                RefreshTokenExpiry = newTokenEntity.ExpiresAt,
                 AccessTokenExpiry = DateTimeOffset.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes)
             });
         }

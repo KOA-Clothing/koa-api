@@ -1,10 +1,9 @@
 ﻿using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Text.Json;
 
 namespace Application.Authentication.Commands.Register
 {
@@ -13,16 +12,22 @@ namespace Application.Authentication.Commands.Register
         private readonly IUserRepository _userRepository;
         private readonly IRoleRepository _roleRepository;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly IUserContext _userContext;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public RegisterUserHandler(
             IUserRepository userRepository,
             IRoleRepository roleRepository,
-            IPasswordHasher passwordHasher
+            IPasswordHasher passwordHasher,
+            IUserContext userContext,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userRepository = userRepository;
             _roleRepository = roleRepository;
             _passwordHasher = passwordHasher;
+            _userContext = userContext;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<RegisterUserResponse>> Handle(RegisterUserCommand request, CancellationToken ct)
@@ -59,6 +64,28 @@ namespace Application.Authentication.Commands.Register
             {
                 return Result<RegisterUserResponse>.Failure("Registration failed.", ErrorCodes.RegistrationFailed);
             }
+
+            var clientIp = _userContext.GetClientIp();
+
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Email = newUser.Email,
+                FirstName = newUser.FirstName,
+                LastName = newUser.LastName,
+                Role = newUser.Role.Name
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                UserId = newUser.Id,
+                Action = AuditLogActions.UserRegistered,
+                EntityId = newUser.Id,
+                Values = auditLogValues,
+                Description = $"User {newUser.Email} registered.",
+                IpAddress = clientIp,
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<RegisterUserResponse>.Success(new RegisterUserResponse
             {

@@ -62,22 +62,6 @@ namespace Api.Controllers
         {
             command.IpAddress = _userContext.GetClientIp();
             var result = await _mediator.Send(command, ct);
-
-            if (result.IsSuccess)
-            {
-                Response.Cookies.Append(
-                    "refreshToken",
-                    result.Data.RefreshToken,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = true,
-                        SameSite = SameSiteMode.Strict,
-                        Expires = result.Data.RefreshTokenExpiry
-                    }
-                );
-            }
-
             return result.ToActionResult();
         }
 

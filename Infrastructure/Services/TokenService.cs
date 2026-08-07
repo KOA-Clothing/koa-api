@@ -3,9 +3,7 @@ using Domain.Entities;
 using Domain.Interfaces;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System;
 using System.Buffers.Text;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -30,15 +28,14 @@ namespace Infrastructure.Services
 
             }
 
-            // Build claims
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(ClaimTypes.NameIdentifier, user.Email),
-                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(JwtRegisteredClaimNames.Name, $"{user.FirstName} {user.LastName}"),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role?.Name ?? string.Empty),
-                new Claim("is_verified", user.IsVerified.ToString().ToLower()),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                new Claim(JwtRegisteredClaimNames.EmailVerified, user.IsVerified.ToString().ToLower()),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             };
 
             // Add permissions as separate claims (if the role has any)
@@ -50,6 +47,9 @@ namespace Infrastructure.Services
                 }
             }
 
+            var now = DateTime.UtcNow;
+            var expiresAt = now.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes);
+
             // Symmetric signing key (using the secret from appsettings)
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret));
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -58,7 +58,8 @@ namespace Infrastructure.Services
                 issuer: _jwtSettings.Issuer,
                 audience: _jwtSettings.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
+                notBefore: now,
+                expires: expiresAt,
                 signingCredentials: credentials
             );
 
