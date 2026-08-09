@@ -6,11 +6,18 @@ namespace Domain.Behaviors
 {
     public static class AuditLogActions
     {
+        // Authetnication
         public const string UserLoggedin = "User Logged in";
         public const string UserLoggedOut = "User Logged out";
         public const string UserRegistered = "New User Registered";
         public const string TokenRefreshed = "New Access Token Issued";
         public const string EmailVerificationSent = "Email Verification Token Sent";
         public const string EmailVerified = "Email Verified";
+
+        //Addresss
+        public const string NewAddressCreated = "Address Created";
+        public const string DefaultAddressChanged = "Default Address Changed";
+        public const string AddressUpdated = "Address Updated";
+
     }
 }

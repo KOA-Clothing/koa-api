@@ -99,11 +99,11 @@ namespace Application.Authentication.Commands.VerifyEmail
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
 
-            return Result<VerifyEmailResponse>.Success(new VerifyEmailResponse({
+            return Result<VerifyEmailResponse>.Success(new VerifyEmailResponse{
                 Email = updatedTokenRecord.User.Email,
                 IsVerified = updatedUser.IsVerified,
                 VerifiedAt = updatedTokenRecord.VerifiedAt
-            }));
+            });
         }
     }
 }

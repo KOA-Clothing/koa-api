@@ -1,10 +1,7 @@
 ﻿using Domain.Interfaces;
 using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 
 namespace Infrastructure.Services
 {
@@ -22,6 +19,7 @@ namespace Infrastructure.Services
             var user = _httpContextAccessor.HttpContext?.User;
             if (user == null)
             {
+                return Guid.Empty;
                 throw new UnauthorizedAccessException("User context is missing or invalid.");
             }
 
@@ -29,17 +27,40 @@ namespace Infrastructure.Services
 
             if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
             {
+                return Guid.Empty;
                 throw new UnauthorizedAccessException("User context is missing or invalid.");
             }
 
             return userId;
         }
 
+        public string GetUserEmail()
+        {
+            var user = _httpContextAccessor.HttpContext?.User;
+            if (user == null)
+            {
+                return string.Empty;
+                throw new UnauthorizedAccessException("User context is missing or invalid."); 
+            }
+
+            var emailClaim = user.FindFirst(ClaimTypes.Email)?.Value ?? user.FindFirst(JwtRegisteredClaimNames.Email)?.Value;
+
+            if (string.IsNullOrWhiteSpace(emailClaim))
+            {
+                return string.Empty;
+                throw new UnauthorizedAccessException("User email claim is missing or invalid.");
+            }
+
+            return emailClaim;
+        }
+
         public string GetClientIp()
         {
             var context = _httpContextAccessor.HttpContext;
             if (context == null)
+            {
                 return "unknown";
+            }
 
             var forwardedHeader = context.Request.Headers["X-Forwarded-For"].FirstOrDefault();
             if (!string.IsNullOrEmpty(forwardedHeader))
@@ -49,6 +70,5 @@ namespace Infrastructure.Services
 
             return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         }
-
     }
 }

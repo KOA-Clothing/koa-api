@@ -5,7 +5,6 @@ using Application.Authentication.Commands.Refresh;
 using Application.Authentication.Commands.Register;
 using Application.Authentication.Commands.VerifyEmail;
 using Application.Authentication.Queries.Me;
-using Domain.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,20 +13,18 @@ namespace Api.Controllers
 {
     [ApiController]
     [Route("api/v1/auth")]
+    [AllowAnonymous]
     public class AuthController : ControllerBase
     {
         private readonly IMediator _mediator;
-        private readonly IUserContext _userContext;
         private readonly IConfiguration _configuration;
 
         public AuthController(
             IMediator mediator, 
-            IUserContext userContext,
             IConfiguration configuration
             )
         {
             _mediator = mediator;
-            _userContext = userContext;
             _configuration = configuration;
         }
 
@@ -45,7 +42,6 @@ namespace Api.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Login(LoginCommand command, CancellationToken ct)
         {
-            command.IpAddress = _userContext.GetClientIp();
             var result = await _mediator.Send(command, ct);
 
             if (result.IsSuccess)
@@ -67,15 +63,23 @@ namespace Api.Controllers
         }
 
         [HttpPost("refresh")]
-        public async Task<IActionResult> Refresh(RefreshCommand command, CancellationToken ct)
+        [AllowAnonymous]
+        public async Task<IActionResult> Refresh(CancellationToken ct)
         {
-            command.IpAddress = _userContext.GetClientIp();
+            var refreshToken = Request.Cookies[RefreshTokenCookieName];
+
+            if (string.IsNullOrEmpty(refreshToken))
+            {
+                return Unauthorized(new { message = "Refresh token is missing. Login again." });
+            }
+
+            var command = new RefreshCommand { RefreshToken = refreshToken };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
 
-        [Authorize]
         [HttpGet("me")]
+        [Authorize]
         public async Task<IActionResult> GetMyProfile(CancellationToken ct)
         {
             var query = new GetMyProfileQuery();
@@ -84,7 +88,7 @@ namespace Api.Controllers
         }
 
         [HttpPost("logout")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<IActionResult> Logout(CancellationToken ct)
         {
             var refreshToken = Request.Cookies[RefreshTokenCookieName];
