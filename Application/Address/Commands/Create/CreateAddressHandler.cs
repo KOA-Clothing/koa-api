@@ -94,29 +94,6 @@ namespace Application.Users.Commands.CreateAddress
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
 
-            if (request.IsDefault == true && addressCount > 0)
-            {
-                var newDefault = await _addressRepository.ChangeDefaultAsync(userId, address.Id, ct);
-
-                var changeDefaultAuditLogValues = JsonSerializer.Serialize(new
-                {
-                    UserId = userId,
-                    NewDefaultAddressId = newDefault.Id,
-                });
-
-                await _auditLogRepository.AddAsync(new AuditLog
-                {
-                    Id = Guid.NewGuid(),
-                    UserId = userId,
-                    Action = AuditLogActions.DefaultAddressChanged,
-                    EntityId = newDefault.Id,
-                    Values = changeDefaultAuditLogValues,
-                    Description = $"User {userEmail} changed the default address.",
-                    IpAddress = clientIp,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                }, ct);
-            }
-
             return Result<CreateAddressResponse>.Success(new CreateAddressResponse
             {
                 Id = address.Id,

@@ -8,24 +8,25 @@ using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Address.Commands.Delete
 {
     public class DeleteAddressHandler : IRequestHandler<DeleteAddressCommand, Result<DeleteAddressResponse>>
     {
-        private readonly IUserRepository _userRepository;
         private readonly IAddressRepository _addressRepository;
         private readonly IUserContext _userContext;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public DeleteAddressHandler(
-            IUserRepository userRepository,
             IUserContext userContext,
-            IAddressRepository addressRepository
+            IAddressRepository addressRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
-            _userRepository = userRepository;
             _userContext = userContext;
             _addressRepository = addressRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<DeleteAddressResponse>> Handle(DeleteAddressCommand request, CancellationToken ct)
@@ -43,6 +44,20 @@ namespace Application.Address.Commands.Delete
             {
                 return Result<DeleteAddressResponse>.Failure("Failed to delete.", ErrorCodes.InternalError);
             }
+
+            var clientIp = _userContext.GetClientIp();
+            var userEmail = _userContext.GetUserEmail();
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                Action = AuditLogActions.DefaultAddressChanged,
+                EntityId = deleted.Id,
+                Description = $"User {userEmail} deleted the address {deleted.Id}.",
+                IpAddress = clientIp,
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             // after implementing the orders table, set the last used orderID as the primary for this user if he deletes
             return Result<DeleteAddressResponse>.Success(new DeleteAddressResponse

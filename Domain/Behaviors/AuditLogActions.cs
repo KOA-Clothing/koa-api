@@ -18,6 +18,13 @@ namespace Domain.Behaviors
         public const string NewAddressCreated = "Address Created";
         public const string DefaultAddressChanged = "Default Address Changed";
         public const string AddressUpdated = "Address Updated";
+        public const string AddressDeleted = "Address Deleted";
+
+        //Phone Number
+        public const string NewPhoneNumberCreated = "New Phone Number Created";
+        public const string DefaultPhoneNumberChanged = "Default Phone Number Changed";
+        public const string PhoneNumberUpdated = "Phone Number Updated";
+        public const string PhoneNumberDeleted = "Phone Number Deleted";
 
     }
 }

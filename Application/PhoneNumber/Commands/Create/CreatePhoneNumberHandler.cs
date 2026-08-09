@@ -1,0 +1,108 @@
+﻿using Application.PhoneNumber.Queries.GetAll;
+using Application.Users.Commands.CreateAddress;
+using Domain.Behaviors;
+using Domain.Entities;
+using Domain.Interfaces;
+using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
+using MediatR;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.Json;
+
+namespace Application.PhoneNumber.Commands.Create
+{
+    public class CreatePhoneNumberHandler : IRequestHandler<CreatePhoneNumberCommand, Result<CreatePhoneNumberResponse>>
+    {
+        private readonly IUserContext _userContext;
+        private readonly IPhoneNumberRepository _phoneNumberRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
+
+        public CreatePhoneNumberHandler(
+            IUserContext userContext,
+            IPhoneNumberRepository phoneNumberRepository,
+            IAuditLogRepository auditLogRepository
+            )
+        {
+            _userContext = userContext;
+            _phoneNumberRepository = phoneNumberRepository;
+            _auditLogRepository = auditLogRepository;
+        }
+
+        public async Task<Result<CreatePhoneNumberResponse>> Handle(CreatePhoneNumberCommand request, CancellationToken ct)
+        {
+            var userId = _userContext.GetUserId();
+
+            if (userId == Guid.Empty)
+            {
+                return Result<CreatePhoneNumberResponse>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
+            }
+
+            var phoneNumberCount = await _phoneNumberRepository.GetCountAsync(userId, ct);
+
+            var isDefault = false;
+
+            if (phoneNumberCount == 0)
+            {
+                isDefault = true;
+            }
+
+            // Creare the phone number
+            var phoneNumber = await _phoneNumberRepository.AddAsync(new Domain.Entities.PhoneNumber
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                PhoneNo = request.PhoneNumber,
+                CountryCode = "+94",
+                Type = request.Type,
+                IsVerified = false,
+                IsActive = true,
+                IsDefault = isDefault,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            });
+
+            if (phoneNumber == null)
+            {
+                return Result<CreatePhoneNumberResponse>.Failure("Failed to add adress", ErrorCodes.InternalError);
+            }
+
+            var clientIp = _userContext.GetClientIp();
+            var userEmail = _userContext.GetUserEmail();
+
+            // Create an audit log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                UserId = userId,
+                PhoneNumber = phoneNumber.PhoneNo,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                Action = AuditLogActions.NewPhoneNumberCreated,
+                EntityId = phoneNumber.Id,
+                Values = auditLogValues,
+                Description = $"User {userEmail} added a new phone number.",
+                IpAddress = clientIp,
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
+
+            return Result<CreatePhoneNumberResponse>.Success(new CreatePhoneNumberResponse
+            {
+                Id = phoneNumber.Id,
+                PhoneNumber = phoneNumber.PhoneNo,
+                CountryCode = phoneNumber.CountryCode,
+                Type = phoneNumber.Type,
+                IsActive = phoneNumber.IsActive,
+                IsVerified = phoneNumber.IsVerified,
+                IsDefault = phoneNumber.IsDefault,
+                CreatedAt = phoneNumber.CreatedAt,
+                UpdatedAt = phoneNumber.UpdatedAt
+            });
+        }
+    }
+}

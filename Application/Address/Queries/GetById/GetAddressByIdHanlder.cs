@@ -12,7 +12,6 @@ namespace Application.Users.Queries.GetAddressById
     public class GetAddressByIdHanlder : IRequestHandler<GetAddressByIdCommand, Result<GetAddressByIdResponse>>
     {
         private readonly IAddressRepository _addressRepository;
-        private readonly IUserRepository _userRepository;
         private readonly IUserContext _userContext;
 
         public GetAddressByIdHanlder(
@@ -22,7 +21,6 @@ namespace Application.Users.Queries.GetAddressById
             )
         {
             _addressRepository = addressRepository;
-            _userRepository = userRepository;
             _userContext = userContext;
         }
 

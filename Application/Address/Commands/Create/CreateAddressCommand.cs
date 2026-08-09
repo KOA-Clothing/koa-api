@@ -16,8 +16,8 @@ namespace Application.Users.Commands.CreateAddress
         public string City { get; set; } = string.Empty;
         public string Province { get; set; } = string.Empty;
         public string Zipcode { get; set; } = string.Empty;
-        //public string Country { get; set; } = "Sri Lanka";
         public AddressType Type { get; set; }
-        public bool IsDefault { get; set; }
+
+        //public string Country { get; set; } = "Sri Lanka";
     }
 }

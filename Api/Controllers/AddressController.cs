@@ -13,20 +13,18 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/user")]
+    [Route("api/v1/user/address")]
     [Authorize]
     public class AddressController : ControllerBase
     {
         private readonly IMediator _mediator;
 
-        public AddressController(
-            IMediator mediator
-            )
+        public AddressController(IMediator mediator)
         {
             _mediator = mediator;
         }
 
-        [HttpGet("address/all")]
+        [HttpGet("all")]
         [Authorize]
         public async Task<IActionResult> GetAllAsync(CancellationToken ct)
         {
@@ -35,7 +33,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpGet("address/{addressId:Guid}")]
+        [HttpGet("{addressId:Guid}")]
         [Authorize]
         public async Task<IActionResult> GetByIdAsync([FromRoute] Guid addressId, CancellationToken ct)
         {
@@ -44,7 +42,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("address/create")]
+        [HttpPost("create")]
         [Authorize]
         public async Task<IActionResult> CreateAsync(CreateAddressCommand command, CancellationToken ct)
         {
@@ -52,7 +50,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("address/{addressId:Guid}/update")]
+        [HttpPost("{addressId:Guid}/update")]
         [Authorize]
         public async Task<IActionResult> UpdateAsync([FromRoute] Guid addressId, UpdateAddressCommand command, CancellationToken ct)
         {
@@ -70,7 +68,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("address/{addressId:Guid}/set-default")]
+        [HttpPost("{addressId:Guid}/set-default")]
         [Authorize]
         public async Task<IActionResult> ChangeDefaultAsync([FromRoute] Guid addressId, CancellationToken ct)
         {

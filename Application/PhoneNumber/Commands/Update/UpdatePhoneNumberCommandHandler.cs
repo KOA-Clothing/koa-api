@@ -1,0 +1,20 @@
+﻿using FluentValidation;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Application.PhoneNumber.Commands.Update
+{
+    public class UpdatePhoneNumberCommandHandler : AbstractValidator<UpdatePhoneNumberCommand>
+    {
+        public UpdatePhoneNumberCommandHandler()
+        {
+            RuleFor(x => x.PhoneNumber)
+                .NotEmpty().WithMessage("Phone number is required.")
+                .Matches(@"^[1-9]\d{8}$").WithMessage("Phone number must contain exactly 9 digits and should not start with 0 (e.g., 771234567).");
+
+            RuleFor(x => x.Type)
+                .IsInEnum().WithMessage("Invalid phone number type specified.");
+        }
+    }
+}
