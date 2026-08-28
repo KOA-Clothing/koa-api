@@ -26,7 +26,7 @@ namespace Api.Controllers
         [HttpGet("all")]
         public async Task<IActionResult> GetAllAsync(CancellationToken ct)
         {
-            var command = new GetAllPhoneNumbersCommand();
+            var command = new GetAllPhoneNumbersQuery();
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
@@ -34,7 +34,7 @@ namespace Api.Controllers
         [HttpGet("{phoneNumberId:Guid}")]
         public async Task<IActionResult> GetByIdAsync([FromRoute] Guid phoneNumberId, CancellationToken ct)
         {
-            var command = new GetPhoneNumberByIdCommand { PhoneNumberId = phoneNumberId };
+            var command = new GetPhoneNumberByIdQuery { PhoneNumberId = phoneNumberId };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

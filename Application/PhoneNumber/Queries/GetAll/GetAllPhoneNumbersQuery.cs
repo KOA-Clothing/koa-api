@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Application.PhoneNumber.Queries.GetAll
 {
-    public class GetAllPhoneNumbersCommand : IRequest<Result<List<GetAllPhoneNumbersResponse>>>
+    public class GetAllPhoneNumbersQuery : IRequest<Result<List<GetAllPhoneNumbersResponse>>>
     {
     }
 }

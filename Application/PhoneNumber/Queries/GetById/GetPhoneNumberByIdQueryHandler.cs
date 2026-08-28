@@ -10,12 +10,12 @@ using System.Text;
 
 namespace Application.PhoneNumber.Queries.GetById
 {
-    public class GetPhoneNumberByIdHandler : IRequestHandler<GetPhoneNumberByIdCommand, Result<GetPhoneNumberByIdResponse>>
+    public class GetPhoneNumberByIdQueryHandler : IRequestHandler<GetPhoneNumberByIdQuery, Result<GetPhoneNumberByIdResponse>>
     {
         private readonly IUserContext _userContext;
         private readonly IPhoneNumberRepository _phoneNumberRepository;
 
-        public GetPhoneNumberByIdHandler(
+        public GetPhoneNumberByIdQueryHandler(
             IUserContext userContext,
             IPhoneNumberRepository phoneNumberRepository
             )
@@ -24,7 +24,7 @@ namespace Application.PhoneNumber.Queries.GetById
             _phoneNumberRepository = phoneNumberRepository;
         }
 
-        public async Task<Result<GetPhoneNumberByIdResponse>> Handle(GetPhoneNumberByIdCommand request, CancellationToken ct)
+        public async Task<Result<GetPhoneNumberByIdResponse>> Handle(GetPhoneNumberByIdQuery request, CancellationToken ct)
         {
             var userId = _userContext.GetUserId();
 

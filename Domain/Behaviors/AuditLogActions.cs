@@ -9,10 +9,14 @@ namespace Domain.Behaviors
         // Authetnication
         public const string UserLoggedin = "User Logged in";
         public const string UserLoggedOut = "User Logged out";
-        public const string UserRegistered = "New User Registered";
         public const string TokenRefreshed = "New Access Token Issued";
         public const string EmailVerificationSent = "Email Verification Token Sent";
         public const string EmailVerified = "Email Verified";
+
+        // User
+        public const string UserRegistered = "New User Registered";
+        public const string UserUpdated = "User Information Updated";
+        public const string UserDeleted = "User Deleted";
 
         //Addresss
         public const string NewAddressCreated = "Address Created";

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Application.PhoneNumber.Queries.GetById
 {
-    public class GetPhoneNumberByIdCommand : IRequest<Result<GetPhoneNumberByIdResponse>>
+    public class GetPhoneNumberByIdQuery : IRequest<Result<GetPhoneNumberByIdResponse>>
     {
         public Guid PhoneNumberId { get; set; }
     }

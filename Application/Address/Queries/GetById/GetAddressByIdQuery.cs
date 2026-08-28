@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Application.Users.Queries.GetAddressById
 {
-    public class GetAddressByIdCommand : IRequest<Result<GetAddressByIdResponse>>
+    public class GetAddressByIdQuery : IRequest<Result<GetAddressByIdResponse>>
     {
         public Guid AddressId { get; set; } = Guid.Empty;
     }

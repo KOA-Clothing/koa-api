@@ -45,6 +45,25 @@ namespace Infrastructure.Repositories
 
         public async Task<User?> UpdateAsync(User user, CancellationToken ct = default)
         {
+            user.UpdatedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.Users.Update(user);
+            await _dbContext.SaveChangesAsync(ct);
+            return user;
+        }
+
+        public async Task<User?> GetByClerkIdAsync(string ClerkId, CancellationToken ct = default)
+        {
+            return await _dbContext.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.ClerkId == ClerkId, ct);
+        }
+
+        public async Task<User?> DeleteAsync(User user, CancellationToken ct = default)
+        {
+            user.DeletedAt = DateTimeOffset.UtcNow;
+            user.IsActive = false;
+
             _dbContext.Users.Update(user);
             await _dbContext.SaveChangesAsync(ct);
             return user;

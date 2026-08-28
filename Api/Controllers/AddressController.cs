@@ -28,7 +28,7 @@ namespace Api.Controllers
         [Authorize]
         public async Task<IActionResult> GetAllAsync(CancellationToken ct)
         {
-            var command = new GetAllAddressesCommand();
+            var command = new GetAllAddressesQuery();
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
@@ -37,7 +37,7 @@ namespace Api.Controllers
         [Authorize]
         public async Task<IActionResult> GetByIdAsync([FromRoute] Guid addressId, CancellationToken ct)
         {
-            var command = new GetAddressByIdCommand { AddressId = addressId };
+            var command = new GetAddressByIdQuery { AddressId = addressId };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

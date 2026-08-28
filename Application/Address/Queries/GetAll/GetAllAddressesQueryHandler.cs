@@ -8,12 +8,12 @@ using System.Text;
 
 namespace Application.Users.Queries.GetAllAddresses
 {
-    public class GetAllAddressesHandler : IRequestHandler<GetAllAddressesCommand, Result<List<GetAllAddressesResponse>>>
+    public class GetAllAddressesQueryHandler : IRequestHandler<GetAllAddressesQuery, Result<List<GetAllAddressesResponse>>>
     {
         private readonly IUserContext _userContext;
         private readonly IAddressRepository _addressRepository;
 
-        public GetAllAddressesHandler(
+        public GetAllAddressesQueryHandler(
             IUserContext userContext,
             IAddressRepository addressRepository
             )
@@ -22,7 +22,7 @@ namespace Application.Users.Queries.GetAllAddresses
             _addressRepository = addressRepository;
         }
 
-        public async Task<Result<List<GetAllAddressesResponse>>> Handle(GetAllAddressesCommand request, CancellationToken ct)
+        public async Task<Result<List<GetAllAddressesResponse>>> Handle(GetAllAddressesQuery request, CancellationToken ct)
         {
             var userId = _userContext.GetUserId();
 

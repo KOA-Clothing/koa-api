@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Application.Users.Queries.GetAllAddresses
 {
-    public class GetAllAddressesCommand : IRequest<Result<List<GetAllAddressesResponse>>>
+    public class GetAllAddressesQuery : IRequest<Result<List<GetAllAddressesResponse>>>
     {
     }
 }

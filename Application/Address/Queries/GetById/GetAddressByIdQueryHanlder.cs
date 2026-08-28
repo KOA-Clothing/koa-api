@@ -9,12 +9,12 @@ using System.Text;
 
 namespace Application.Users.Queries.GetAddressById
 {
-    public class GetAddressByIdHanlder : IRequestHandler<GetAddressByIdCommand, Result<GetAddressByIdResponse>>
+    public class GetAddressByIdQueryHanlder : IRequestHandler<GetAddressByIdQuery, Result<GetAddressByIdResponse>>
     {
         private readonly IAddressRepository _addressRepository;
         private readonly IUserContext _userContext;
 
-        public GetAddressByIdHanlder(
+        public GetAddressByIdQueryHanlder(
             IAddressRepository addressRepository,
             IUserRepository userRepository,
             IUserContext userContext
@@ -24,7 +24,7 @@ namespace Application.Users.Queries.GetAddressById
             _userContext = userContext;
         }
 
-        public async Task<Result<GetAddressByIdResponse>> Handle(GetAddressByIdCommand request, CancellationToken ct)
+        public async Task<Result<GetAddressByIdResponse>> Handle(GetAddressByIdQuery request, CancellationToken ct)
         {
             var userId = _userContext.GetUserId();
 

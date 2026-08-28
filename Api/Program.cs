@@ -1,3 +1,19 @@
+using Application.Address.Commands.Delete;
+using Application.Address.Commands.Update;
+using Application.Authentication.Queries.Me;
+using Application.PhoneNumber.Commands.ChangeDefault;
+using Application.PhoneNumber.Commands.Create;
+using Application.PhoneNumber.Commands.Delete;
+using Application.PhoneNumber.Commands.Update;
+using Application.PhoneNumber.Queries.GetAll;
+using Application.PhoneNumber.Queries.GetById;
+using Application.Users.Commands.ChangeDefaultAddress;
+using Application.Users.Commands.CreateAddress;
+using Application.Users.Commands.CreateUser;
+using Application.Users.Commands.DeleteUser;
+using Application.Users.Commands.UpdateUser;
+using Application.Users.Queries.GetAddressById;
+using Application.Users.Queries.GetAllAddresses;
 using Domain.Behaviors;
 using Domain.Configurations;
 using Domain.Interfaces;
@@ -69,6 +85,27 @@ builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IAddressRepository, AddressRepository>();
 builder.Services.AddScoped<IPhoneNumberRepository, PhoneNumberRepository>();
 
+// Add MediatR registration
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateUserCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateUserCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteUserCommand).Assembly));
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetMyProfileQuery).Assembly));
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateAddressCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateAddressCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteAddressCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ChangeDefaultAddressCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAllAddressesQuery).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAddressByIdQuery).Assembly));
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreatePhoneNumberCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdatePhoneNumberCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeletePhoneNumberCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ChangeDefaultPhoneNumberCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAllPhoneNumbersQuery).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPhoneNumberByIdQuery).Assembly));
+
 // Register Validators
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
@@ -116,6 +153,8 @@ if (app.Environment.IsDevelopment())
         options.EnablePersistAuthorization();
     });
 }
+
+app.UseForwardedHeaders();
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

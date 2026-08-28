@@ -48,6 +48,7 @@ namespace Domain.Behaviors
         public const string ServiceUnavailable = "SERVICE_UNAVAILABLE";
         public const string ConfigurationError = "CONFIGURATION_ERROR";
         public const string DependencyFailure = "DEPENDENCY_FAILURE";
+        public const string OperationFailed = "OPERATION_FAILED";
 
         // Generic – when nothing else fits
         public const string BadRequest = "BAD_REQUEST";

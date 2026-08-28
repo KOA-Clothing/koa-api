@@ -10,11 +10,11 @@ using System.Text;
 
 namespace Application.PhoneNumber.Queries.GetAll
 {
-    public class GetAllPhoneNumbersHanlder : IRequestHandler<GetAllPhoneNumbersCommand, Result<List<GetAllPhoneNumbersResponse>>>
+    public class GetAllPhoneNumbersQueryHanlder : IRequestHandler<GetAllPhoneNumbersQuery, Result<List<GetAllPhoneNumbersResponse>>>
     {
         private readonly IUserContext _userContext;
         private readonly IPhoneNumberRepository _phoneNumberRepository;
-        public GetAllPhoneNumbersHanlder(
+        public GetAllPhoneNumbersQueryHanlder(
             IUserContext userContext,
             IPhoneNumberRepository phoneNumberRepository
             )
@@ -23,7 +23,7 @@ namespace Application.PhoneNumber.Queries.GetAll
             _phoneNumberRepository = phoneNumberRepository;
         }
 
-        public async Task<Result<List<GetAllPhoneNumbersResponse>>> Handle(GetAllPhoneNumbersCommand request, CancellationToken ct)
+        public async Task<Result<List<GetAllPhoneNumbersResponse>>> Handle(GetAllPhoneNumbersQuery request, CancellationToken ct)
         {
             var userId = _userContext.GetUserId();
 
