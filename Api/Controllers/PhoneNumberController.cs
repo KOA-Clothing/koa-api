@@ -24,7 +24,6 @@ namespace Api.Controllers
         }
 
         [HttpGet("all")]
-        [Authorize]
         public async Task<IActionResult> GetAllAsync(CancellationToken ct)
         {
             var command = new GetAllPhoneNumbersCommand();
@@ -33,7 +32,6 @@ namespace Api.Controllers
         }
 
         [HttpGet("{phoneNumberId:Guid}")]
-        [Authorize]
         public async Task<IActionResult> GetByIdAsync([FromRoute] Guid phoneNumberId, CancellationToken ct)
         {
             var command = new GetPhoneNumberByIdCommand { PhoneNumberId = phoneNumberId };
@@ -41,16 +39,14 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("create")]
-        [Authorize]
+        [HttpPost]
         public async Task<IActionResult> CreateAsync(CreatePhoneNumberCommand command, CancellationToken ct)
         {
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
 
-        [HttpPost("{phoneNumberId:Guid}/update")]
-        [Authorize]
+        [HttpPut("{phoneNumberId:Guid}")]
         public async Task<IActionResult> UpdateAsync([FromRoute] Guid phoneNumberId, UpdatePhoneNumberCommand command, CancellationToken ct)
         {
             command.PhoneNumberId = phoneNumberId;
@@ -58,20 +54,18 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpDelete("address/{phoneNumberId:Guid}")]
-        [Authorize]
-        public async Task<IActionResult> DeleteAsync([FromRoute] Guid phoneNumberId, CancellationToken ct)
+        [HttpPut("{phoneNumberId:Guid}/set-default")]
+        public async Task<IActionResult> ChangeDefaultAsync([FromRoute] Guid phoneNumberId, CancellationToken ct)
         {
-            var command = new DeletePhoneNumberCommand { PhoneNumberId = phoneNumberId };
+            var command = new ChangeDefaultPhoneNumberCommand { NewDefaultPhoneNumberId = phoneNumberId };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
 
-        [HttpPost("{phoneNumberId:Guid}/set-default")]
-        [Authorize]
-        public async Task<IActionResult> ChangeDefaultAsync([FromRoute] Guid phoneNumberId, CancellationToken ct)
+        [HttpDelete("{phoneNumberId:Guid}")]
+        public async Task<IActionResult> DeleteAsync([FromRoute] Guid phoneNumberId, CancellationToken ct)
         {
-            var command = new ChangeDefaultPhoneNumberCommand { NewDefaultPhoneNumberId = phoneNumberId };
+            var command = new DeletePhoneNumberCommand { PhoneNumberId = phoneNumberId };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

@@ -34,7 +34,7 @@ namespace Infrastructure.Services
                 new Claim(JwtRegisteredClaimNames.Name, $"{user.FirstName} {user.LastName}"),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role?.Name ?? string.Empty),
-                new Claim(JwtRegisteredClaimNames.EmailVerified, user.IsVerified.ToString().ToLower()),
+                //new Claim(JwtRegisteredClaimNames.EmailVerified, user.IsVerified.ToString().ToLower()),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             };
 

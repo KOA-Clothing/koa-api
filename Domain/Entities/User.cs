@@ -11,14 +11,19 @@ namespace Domain.Entities
         public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]
+        [StringLength(100)]
+        [Column("clerk_id")]
+        public string ClerkId { get; set; } = string.Empty;
+
+        [Required]
         [StringLength(255)]
         [Column("email")]
         public string Email { get; set; } = string.Empty;
 
-        [Required]
-        [StringLength(255)]
-        [Column("password_hash")]
-        public string PasswordHash { get; set; } = string.Empty;
+        //[Required]
+        //[StringLength(255)]
+        //[Column("password_hash")]
+        //public string PasswordHash { get; set; } = string.Empty;
 
         [Required]
         [StringLength(50)]
@@ -37,8 +42,8 @@ namespace Domain.Entities
         [Column("is_active")]
         public bool IsActive { get; set; } = true;
 
-        [Column("is_verified")]
-        public bool IsVerified { get; set; } = false;
+        //[Column("is_verified")]
+        //public bool IsVerified { get; set; } = false;
 
         [Column("created_at")]
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
@@ -60,6 +65,6 @@ namespace Domain.Entities
 
         public ICollection<PhoneNumber> PhoneNumbers { get; set; } = new List<PhoneNumber>();
 
-        public ICollection<EmailVerification> EmailVerifications { get; set; } = new List<EmailVerification>();
+        //public ICollection<EmailVerification> EmailVerifications { get; set; } = new List<EmailVerification>();
     }
 }

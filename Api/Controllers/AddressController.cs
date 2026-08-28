@@ -42,7 +42,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("create")]
+        [HttpPost]
         [Authorize]
         public async Task<IActionResult> CreateAsync(CreateAddressCommand command, CancellationToken ct)
         {
@@ -50,7 +50,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("{addressId:Guid}/update")]
+        [HttpPut("{addressId:Guid}")]
         [Authorize]
         public async Task<IActionResult> UpdateAsync([FromRoute] Guid addressId, UpdateAddressCommand command, CancellationToken ct)
         {
@@ -59,20 +59,20 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpDelete("address/{addressId:Guid}")]
-        [Authorize]
-        public async Task<IActionResult> DeleteAsync([FromRoute] Guid addressId, CancellationToken ct)
-        {
-            var command = new DeleteAddressCommand { AddressId = addressId };
-            var result = await _mediator.Send(command, ct);
-            return result.ToActionResult();
-        }
-
-        [HttpPost("{addressId:Guid}/set-default")]
+        [HttpPut("{addressId:Guid}/set-default")]
         [Authorize]
         public async Task<IActionResult> ChangeDefaultAsync([FromRoute] Guid addressId, CancellationToken ct)
         {
             var command = new ChangeDefaultAddressCommand { NewDefaultAddressId = addressId };
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpDelete("{addressId:Guid}")]
+        [Authorize]
+        public async Task<IActionResult> DeleteAsync([FromRoute] Guid addressId, CancellationToken ct)
+        {
+            var command = new DeleteAddressCommand { AddressId = addressId };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
