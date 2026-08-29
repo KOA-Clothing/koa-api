@@ -3,30 +3,24 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json.Serialization;
 
-namespace Domain.Models
+namespace Domain.Models.ClerkEvents.Users
 {
-    public class ClerkWebhookEvent
-    {
-        [JsonPropertyName("type")]
-        public string Type { get; set; } = string.Empty;
-
-        [JsonPropertyName("data")]
-        public ClerkUserData Data { get; set; } = new();
-    }
-
-    public class ClerkUserData
+    public class ClerkUserPayload
     {
         [JsonPropertyName("id")]
         public string Id { get; set; } = string.Empty;
 
         [JsonPropertyName("first_name")]
-        public string FirstName { get; set; } = string.Empty;
+        public string? FirstName { get; set; }
 
         [JsonPropertyName("last_name")]
-        public string LastName { get; set; } = string.Empty;
+        public string? LastName { get; set; }
 
         [JsonPropertyName("email_addresses")]
-        public List<ClerkEmailAddress> EmailAddresses { get; set; } = new();
+        public List<ClerkEmailAddress> EmailAddresses { get; set; } = [];
+
+        [JsonPropertyName("primary_email_address_id")]
+        public string? PrimaryEmailAddressId { get; set; }
     }
 
     public class ClerkEmailAddress

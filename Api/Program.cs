@@ -17,8 +17,9 @@ using Application.Users.Queries.GetAllAddresses;
 using Domain.Behaviors;
 using Domain.Configurations;
 using Domain.Interfaces;
+using Domain.Interfaces.Clerk;
 using Domain.Interfaces.Repositories;
-using FluentValidation;
+using Infrastructure.Clerk;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Infrastructure.Services;
@@ -70,6 +71,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddSingleton<IClerkWebhookDispatcher, ClerkWebhookDispatcher>();
 
 // Add services
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();

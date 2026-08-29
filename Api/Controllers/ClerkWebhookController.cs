@@ -1,16 +1,8 @@
-﻿using Api.Extensions;
-using Application.Users.Commands.CreateUser;
-using Application.Users.Commands.DeleteUser;
-using Application.Users.Commands.UpdateUser;
-using Domain.Behaviors;
-using Domain.Models;
-using Infrastructure.Persistence;
+﻿using Domain.Interfaces.Clerk;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Svix;
-using Svix.Models;
 using System.Net;
-using System.Text.Json;
 
 namespace Api.Controllers
 {
@@ -18,19 +10,21 @@ namespace Api.Controllers
     [Route("api/webhooks/clerk")]
     public class ClerkWebhookController : ControllerBase
     {
-        private readonly IMediator _mediator;
         private readonly IConfiguration _configuration;
         private readonly ILogger<ClerkWebhookController> _logger;
+        private readonly IClerkWebhookDispatcher _dispatcher;
+        private readonly IServiceScopeFactory _scopeFactory;
 
         public ClerkWebhookController(
-            IMediator mediator, 
             IConfiguration configuration,
-            ILogger<ClerkWebhookController> logger
-            )
+            ILogger<ClerkWebhookController> logger,
+            IClerkWebhookDispatcher dispatcher,
+            IServiceScopeFactory scopeFactory)
         {
-            _mediator = mediator;
             _configuration = configuration;
             _logger = logger;
+            _dispatcher = dispatcher;
+            _scopeFactory = scopeFactory;
         }
 
         [HttpPost]
@@ -64,48 +58,28 @@ namespace Api.Controllers
                 return BadRequest("Invalid signature.");
             }
 
-            // 4. Parse payload and dispatch command
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var clerkEvent = JsonSerializer.Deserialize<ClerkWebhookEvent>(payload, options);
-
-            if (clerkEvent?.Data == null)
+            // 4. Dispatcher converts payload to strongly-typed event
+            var clerkEvent = _dispatcher.ParseEvent(payload);
+            if (clerkEvent == null)
             {
-                return Ok();
+                return Ok(); // Unhandled event types
             }
 
-            switch (clerkEvent?.Type)
+            // 5. Fire-and-forget to MediatR to ensure immediate 200 OK
+            _ = Task.Run(async () =>
             {
-                case "user.created":
-                    var CreateEmail = clerkEvent.Data.EmailAddresses.FirstOrDefault()?.EmailAddress ?? string.Empty;
-                    var CreateResult = await _mediator.Send(new CreateUserCommand(
-                        clerkEvent.Data.Id,
-                        CreateEmail,
-                        clerkEvent.Data.FirstName,
-                        clerkEvent.Data.LastName
-                    ));
-                    //CreateResult.ToActionResult();
-                    break;
-
-                case "user.updated":
-                    var UpdateEmail = clerkEvent.Data.EmailAddresses.FirstOrDefault()?.EmailAddress ?? string.Empty;
-                    var UpdateResult = await _mediator.Send(new UpdateUserCommand(
-                        clerkEvent.Data.Id,
-                        UpdateEmail,
-                        clerkEvent.Data.FirstName,
-                        clerkEvent.Data.LastName
-                    ));
-                    //UpdateResult.ToActionResult();
-                    break;
-
-                case "user.deleted":
-                    var DeleteResult = await _mediator.Send(new DeleteUserCommand(clerkEvent.Data.Id));
-                    //DeleteResult.ToActionResult();
-                    break;
-
-                default:
-                    _logger.LogInformation($"Clerk webhook request {clerkEvent?.Type} left unhanlded.");
-                    break;
-            }
+                using var scope = _scopeFactory.CreateScope();
+                var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+                try
+                {
+                    // Publish routes it to INotificationHandler<ClerkWebhookEvent<ClerkUserPayload>>
+                    await mediator.Publish(clerkEvent);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error handling webhook event {Type}", clerkEvent.Type);
+                }
+            });
 
             return Ok();
         }
