@@ -15,7 +15,7 @@ namespace Domain.Entities
         public Guid Id { get; set; } = Guid.NewGuid();
 
         [Key]
-        [Column("clerk__session_id")]
+        [Column("clerk_session_id")]
         public string ClerkSessionId { get; set; } = string.Empty;
 
         [Key]

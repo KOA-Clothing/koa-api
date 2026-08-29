@@ -4,7 +4,11 @@ using System.Text;
 
 namespace Application.Sessions.Commands.RemoveSession
 {
-    internal class RemoveSessionResponse
+    public class RemoveSessionResponse
     {
+        public string ClerkSessionId { get; set; } = string.Empty;
+        public string ClerkUserId { get; set; } = string.Empty;
+        public string ClerkClientId { get; set; } = string.Empty;
+        public DateTimeOffset? RemovedAt { get; set; }
     }
 }

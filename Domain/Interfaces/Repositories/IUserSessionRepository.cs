@@ -9,6 +9,7 @@ namespace Domain.Interfaces.Repositories
     {
         Task<UserSession?> GetByClerkSessionId(string clerkSessionId, CancellationToken ct = default);
         Task<UserSession?> AddAdsync(UserSession userSession, CancellationToken ct = default);
-        Task<UserSession?> UpdateAdsync(UserSession userSession, CancellationToken ct = default);
+        Task<UserSession?> UpdateAsync(UserSession userSession, CancellationToken ct = default);
+        Task<UserSession?> DeleteAsync(UserSession userSession, CancellationToken ct = default);
     }
 }

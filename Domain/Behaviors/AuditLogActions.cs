@@ -21,6 +21,9 @@ namespace Domain.Behaviors
         // Session
         public const string SessionCreated = "Session Created";
         public const string SessionEnded = "Session Ended";
+        public const string SessionRevoked = "Session Revoked";
+        public const string SessionRemoved = "Session Removed";
+        public const string SessionPending = "Session Pending";
 
         //Addresss
         public const string NewAddressCreated = "Address Created";

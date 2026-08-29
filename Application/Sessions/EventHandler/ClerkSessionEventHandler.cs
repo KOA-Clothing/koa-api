@@ -1,21 +1,25 @@
-﻿using Domain.Entities;
+﻿using Application.Sessions.Commands.CreateSession;
+using Application.Sessions.Commands.EndSession;
+using Application.Sessions.Commands.PendingSession;
+using Application.Sessions.Commands.RemoveSession;
+using Application.Sessions.Commands.RevokeSession;
+using Domain.Enums;
 using Domain.Models.ClerkEvents;
 using Domain.Models.ClerkEvents.Sessions;
-using Infrastructure.Persistence;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
 
 namespace Application.Sessions.EventHandlers
 {
     public class ClerkSessionEventHandler : INotificationHandler<ClerkWebhookEvent<ClerkSessionPayload>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IMediator _mediator;
         private readonly ILogger<ClerkSessionEventHandler> _logger;
 
-        public ClerkSessionEventHandler(ApplicationDbContext context, ILogger<ClerkSessionEventHandler> logger)
+        public ClerkSessionEventHandler(IMediator mediator, ILogger<ClerkSessionEventHandler> logger)
         {
-            _context = context;
+            _mediator = mediator;
             _logger = logger;
         }
 
@@ -26,41 +30,60 @@ namespace Application.Sessions.EventHandlers
             switch (notification.Type)
             {
                 case "session.created":
-                    var session = new UserSession
-                    {
-                        //UserId = data.UserId,
-                        //ClientId = data.ClientId,
-                        //Status = data.Status,
-                        CreatedAt = DateTimeOffset.FromUnixTimeMilliseconds(data.CreatedAt).UtcDateTime,
-                        ExpiresAt = DateTimeOffset.FromUnixTimeMilliseconds(data.ExpireAt).UtcDateTime,
-                        AbandonedAt = data.AbandonAt.HasValue
+                    await _mediator.Send(new CreateSessionCommand(
+                        data.Id,
+                        data.UserId,
+                        data.ClientId,
+                        SessionStatus.CREATED,
+                        data.LatestActivity?.IpAddress,
+                        data.LatestActivity?.BrowserName,
+                        data.LatestActivity?.BrowserVersion,
+                        data.LatestActivity?.DeviceType,
+                        data.LatestActivity?.City,
+                        data.LatestActivity?.Country,
+                        data.LatestActivity?.IsMobile ?? false,
+                        DateTimeOffset.FromUnixTimeMilliseconds(data.CreatedAt).UtcDateTime,
+                        DateTimeOffset.FromUnixTimeMilliseconds(data.ExpireAt).UtcDateTime,
+                        data.AbandonAt.HasValue
                             ? DateTimeOffset.FromUnixTimeMilliseconds(data.AbandonAt.Value).UtcDateTime
-                            : null,
-                        IpAddress = data.LatestActivity?.IpAddress,
-                        BrowserName = data.LatestActivity?.BrowserName,
-                        BrowserVersion = data.LatestActivity?.BrowserVersion,
-                        DeviceType = data.LatestActivity?.DeviceType,
-                        City = data.LatestActivity?.City,
-                        Country = data.LatestActivity?.Country,
-                        IsMobile = data.LatestActivity?.IsMobile ?? false
-                    };
-
-                    _context.UserSessions.Add(session);
-                    await _context.SaveChangesAsync(cancellationToken);
+                            : null
+                    ), cancellationToken);
                     break;
 
                 case "session.ended":
-                case "session.revoked":
-                case "session.removed":
-                    var existingSession = await _context.UserSessions
-                        .FirstOrDefaultAsync(cancellationToken);
+                    await _mediator.Send(new EndSessionCommand(
+                        data.Id,
+                        data.UserId,
+                        data.ClientId,
+                        SessionStatus.ENDED
+                    ), cancellationToken);
+                    break;
 
-                    if (existingSession != null)
-                    {
-                        //existingSession.Status = data.Status;
-                        _context.UserSessions.Update(existingSession);
-                        await _context.SaveChangesAsync(cancellationToken);
-                    }
+                case "session.pending":
+                    await _mediator.Send(new PendingSessionCommand(
+                        data.Id,
+                        data.UserId,
+                        data.ClientId,
+                        SessionStatus.PENDING
+                    ), cancellationToken);
+                    break;
+
+                case "session.revoked":
+                    await _mediator.Send(new RevokeSessionCommand(
+                        data.Id,
+                        data.UserId,
+                        data.ClientId,
+                        SessionStatus.REVOKED
+                    ), cancellationToken);
+                    break;
+
+                case "session.removed":
+                    await _mediator.Send(new RemoveSessionCommand(
+                        data.Id,
+                        data.UserId,
+                        data.ClientId,
+                        SessionStatus.REMOVED
+                    ), cancellationToken);
                     break;
 
                 default:

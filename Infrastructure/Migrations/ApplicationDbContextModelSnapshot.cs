@@ -337,7 +337,7 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<DateTime?>("AbandonedAt")
+                    b.Property<DateTimeOffset?>("AbandonedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("abondoned_at");
 
@@ -363,7 +363,7 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("ClerkSessionId")
                         .HasColumnType("text")
-                        .HasColumnName("clerk__session_id");
+                        .HasColumnName("clerk_session_id");
 
                     b.Property<string>("ClerkUserId")
                         .HasColumnType("text")
@@ -374,7 +374,7 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("country");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
@@ -383,7 +383,7 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("device_type");
 
-                    b.Property<DateTime>("ExpiresAt")
+                    b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
@@ -401,7 +401,7 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("status");
 
-                    b.Property<DateTime?>("UpdatedAt")
+                    b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 

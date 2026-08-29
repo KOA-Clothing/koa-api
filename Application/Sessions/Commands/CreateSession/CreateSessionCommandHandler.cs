@@ -37,7 +37,6 @@ namespace Application.Sessions.Commands.CreateSession
 
             var session = await _userSessionRepository.AddAdsync(new Domain.Entities.UserSession
             {
-                Id = Guid.Empty,
                 ClerkUserId = request.ClerkUserId,
                 ClerkSessionId = request.ClerkSessionId,
                 ClerkClientId = request.ClerkClientId,

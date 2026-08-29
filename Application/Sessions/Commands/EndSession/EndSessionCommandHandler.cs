@@ -44,7 +44,7 @@ namespace Application.Sessions.Commands.EndSession
             session.UpdatedAt = DateTimeOffset.UtcNow;
             session.Status = request.Status;
 
-            var updated = await _userSessionRepository.UpdateAdsync(session, ct);
+            var updated = await _userSessionRepository.UpdateAsync(session, ct);
 
             if (updated == null)
             {
@@ -66,7 +66,7 @@ namespace Application.Sessions.Commands.EndSession
                 Action = AuditLogActions.SessionEnded,
                 EntityId = session.Id,
                 Values = auditLogValues,
-                Description = $"New session {session.Id} created by {user.Email}.",
+                Description = $"Session {session.Id} ended.",
                 IpAddress = session.IpAddress,
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);

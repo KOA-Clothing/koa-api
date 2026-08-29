@@ -7,6 +7,11 @@ using Application.PhoneNumber.Commands.Delete;
 using Application.PhoneNumber.Commands.Update;
 using Application.PhoneNumber.Queries.GetAll;
 using Application.PhoneNumber.Queries.GetById;
+using Application.Sessions.Commands.CreateSession;
+using Application.Sessions.Commands.EndSession;
+using Application.Sessions.Commands.PendingSession;
+using Application.Sessions.Commands.RemoveSession;
+using Application.Sessions.Commands.RevokeSession;
 using Application.Users.Commands.ChangeDefaultAddress;
 using Application.Users.Commands.CreateAddress;
 using Application.Users.Commands.CreateUser;
@@ -87,11 +92,18 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IAddressRepository, AddressRepository>();
 builder.Services.AddScoped<IPhoneNumberRepository, PhoneNumberRepository>();
+builder.Services.AddScoped<IUserSessionRepository, UserSessionRepository>();
 
 // Add MediatR registration
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateUserCommand).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateUserCommand).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteUserCommand).Assembly));
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateSessionCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(EndSessionCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PendingSessionCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RemoveSessionCommand).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RevokeSessionCommand).Assembly));
 
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetMyProfileQuery).Assembly));
 
