@@ -1,5 +1,6 @@
 ﻿using Domain.Interfaces.Clerk;
 using Domain.Models.ClerkEvents;
+using Domain.Models.ClerkEvents.Sessions;
 using Domain.Models.ClerkEvents.Users;
 using System;
 using System.Collections.Generic;
@@ -30,9 +31,8 @@ namespace Infrastructure.Clerk
                 "user.created" or "user.updated" or "user.deleted" =>
                     JsonSerializer.Deserialize<ClerkWebhookEvent<ClerkUserPayload>>(payload, options),
 
-                // Example for future session events
-                // "session.created" or "session.ended" => 
-                //    JsonSerializer.Deserialize<ClerkWebhookEvent<ClerkSessionPayload>>(payload, options),
+                "session.created" or "session.ended" or "session.revoked" or "session.removed" =>
+                    JsonSerializer.Deserialize<ClerkWebhookEvent<ClerkSessionPayload>>(payload, options),
 
                 _ => null // Return null for unhandled events
             };

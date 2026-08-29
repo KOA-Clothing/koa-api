@@ -37,7 +37,7 @@ namespace Application.Users.Commands.DeleteUser
         public async Task<Result<DeleteUserResponse>> Handle(DeleteUserCommand request, CancellationToken ct)
         {
             // Get original record
-            var user = await _userRepository.GetByClerkIdAsync(request.ClerkId, ct);
+            var user = await _userRepository.GetByClerkUserIdAsync(request.ClerkId, ct);
             if (user == null)
             {
                 return Result<DeleteUserResponse>.Failure("User not found", ErrorCodes.UserNotFound);

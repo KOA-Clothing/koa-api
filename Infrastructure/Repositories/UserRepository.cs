@@ -52,7 +52,7 @@ namespace Infrastructure.Repositories
             return user;
         }
 
-        public async Task<User?> GetByClerkIdAsync(string ClerkId, CancellationToken ct = default)
+        public async Task<User?> GetByClerkUserIdAsync(string ClerkId, CancellationToken ct = default)
         {
             return await _dbContext.Users
                 .Include(u => u.Role)

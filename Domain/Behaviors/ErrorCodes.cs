@@ -34,6 +34,7 @@ namespace Domain.Behaviors
 
         // Resource Not Found (404)
         public const string ResourceNotFound = "RESOURCE_NOT_FOUND";
+        public const string SessionNotFound = "SESSION_NOT_FOUND";
 
         // Business Logic & Conflict (409, 422, 400)
         public const string Conflict = "CONFLICT";

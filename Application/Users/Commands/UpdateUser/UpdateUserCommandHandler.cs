@@ -34,7 +34,7 @@ namespace Application.Users.Commands.UpdateUser
         public async Task<Result<UpdateUserResponse>> Handle(UpdateUserCommand request, CancellationToken ct)
         {
             // Get original record
-            var user = await _userRepository.GetByClerkIdAsync(request.ClerkId, ct);
+            var user = await _userRepository.GetByClerkUserIdAsync(request.ClerkId, ct);
             if(user == null)
             {
                 return Result<UpdateUserResponse>.Failure("User not found", ErrorCodes.UserNotFound);

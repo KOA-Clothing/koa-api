@@ -18,6 +18,10 @@ namespace Domain.Behaviors
         public const string UserUpdated = "User Information Updated";
         public const string UserDeleted = "User Deleted";
 
+        // Session
+        public const string SessionCreated = "Session Created";
+        public const string SessionEnded = "Session Ended";
+
         //Addresss
         public const string NewAddressCreated = "Address Created";
         public const string DefaultAddressChanged = "Default Address Changed";
