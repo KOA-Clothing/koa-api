@@ -23,91 +23,12 @@ namespace Api.Controllers
         }
 
         [HttpGet("me")]
-        [Authorize]
+        [Authorize(Roles = "admin")]
         public async Task<IActionResult> GetMyProfile(CancellationToken ct)
         {
             var query = new GetMyProfileQuery();
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }
-
-        //private string RefreshTokenCookieName => _configuration["JwtSettings:RefreshTokenName"] ?? "KOA-Refresh";
-
-        //[HttpPost("register")]
-        //[AllowAnonymous]
-        //public async Task<IActionResult> Register(RegisterUserCommand command, CancellationToken ct)
-        //{
-        //    var result = await _mediator.Send(command, ct);
-        //    return result.ToActionResult();
-        //}
-
-        //[HttpPost("login")]
-        //[AllowAnonymous]
-        //public async Task<IActionResult> Login(LoginCommand command, CancellationToken ct)
-        //{
-        //    var result = await _mediator.Send(command, ct);
-
-        //    if (result.IsSuccess)
-        //    {
-        //        Response.Cookies.Append(
-        //            RefreshTokenCookieName,
-        //            result.Data.RefreshToken,
-        //            new CookieOptions
-        //            {
-        //                HttpOnly = true,
-        //                Secure = true,
-        //                SameSite = SameSiteMode.Strict,
-        //                Expires = result.Data.RefreshTokenExpiry
-        //            }
-        //        );
-        //    }
-
-        //    return result.ToActionResult();
-        //}
-
-        //[HttpPost("refresh")]
-        //[AllowAnonymous]
-        //public async Task<IActionResult> Refresh(CancellationToken ct)
-        //{
-        //    var refreshToken = Request.Cookies[RefreshTokenCookieName];
-
-        //    if (string.IsNullOrEmpty(refreshToken))
-        //    {
-        //        return Unauthorized(new { message = "Refresh token is missing. Login again." });
-        //    }
-
-        //    var command = new RefreshCommand { RefreshToken = refreshToken };
-        //    var result = await _mediator.Send(command, ct);
-        //    return result.ToActionResult();
-        //}
-
-        //[HttpPost("logout")]
-        //[AllowAnonymous]
-        //public async Task<IActionResult> Logout(CancellationToken ct)
-        //{
-        //    var refreshToken = Request.Cookies[RefreshTokenCookieName];
-        //    var command = new LogoutCommand { RefreshToken = refreshToken };
-        //    var result = await _mediator.Send(command, ct);
-
-        //    if (result.IsSuccess)
-        //    {
-        //        Response.Cookies.Delete(RefreshTokenCookieName, new CookieOptions
-        //        {
-        //            HttpOnly = true,
-        //            Secure = true,
-        //            SameSite = SameSiteMode.Strict
-        //        });
-        //    }
-
-        //    return result.ToActionResult();
-        //}
-
-        //[HttpPost("verify-email")]
-        //[AllowAnonymous]
-        //public async Task<IActionResult> VerifyEmail(VerifyEmailCommand command, CancellationToken ct)
-        //{
-        //    var result = await _mediator.Send(command, ct);
-        //    return result.ToActionResult();
-        //}
     }
 }

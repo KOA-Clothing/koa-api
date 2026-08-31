@@ -34,15 +34,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Npgsql;
+using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("SupabaseDBConnection");
-var jwtIssuer = builder.Configuration["Jwt:Issuer"];
-var jwtAudience = builder.Configuration["Jwt:Audience"];
-var jwtSecret = builder.Configuration["Jwt:Secret"];
-//var rsaSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
 
 // Build Npgsql Data Source with Dynamic JSON enabled
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
@@ -56,33 +53,32 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.Configure<AzureEmailSettings>(
     builder.Configuration.GetSection("AzureCommunicationServices"));
 
-
 // Get JWT configs
-builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.Authority = builder.Configuration["Clerk:Authority"];
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidateAudience = true,
+            ValidateAudience = false,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret!)),
-            ClockSkew = TimeSpan.Zero,
+
+            RoleClaimType = "role",
+            NameClaimType = ClaimTypes.NameIdentifier
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddSingleton<IClerkWebhookDispatcher, ClerkWebhookDispatcher>();
 
 // Add services
-builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
-builder.Services.AddScoped<ISha256HashingService, Sha256HashingService>();
-builder.Services.AddScoped<ITokenService, TokenService>();
+//builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+//builder.Services.AddScoped<ISha256HashingService, Sha256HashingService>();
+//builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<IEmailService, AzureEmailService>();
 builder.Services.AddHttpClient<IClerkSyncService, ClerkSyncService>();
@@ -149,6 +145,21 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+var allowNextJsOrigin = "_allowNextJsOrigin";
+
+// CORS policy
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: allowNextJsOrigin,
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:3000") 
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        });
+});
+
 var app = builder.Build();
 
 // Apply migrations and seed data
@@ -173,6 +184,7 @@ if (app.Environment.IsDevelopment())
 app.UseForwardedHeaders();
 
 app.UseHttpsRedirection();
+app.UseCors(allowNextJsOrigin);
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
