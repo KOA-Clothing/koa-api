@@ -17,18 +17,21 @@ namespace Application.Users.Commands.CreateUser
         private readonly IAuditLogRepository _auditLogRepository;
         private readonly IRoleRepository _roleRepository;
         private readonly IUserContext _userContext;
+        private readonly IClerkSyncService _clerkSyncService;
 
         public CreateUserCommandHandler(
             IUserRepository userRepository,
             IAuditLogRepository auditLogRepository,
             IRoleRepository roleRepository,
-            IUserContext userContext
+            IUserContext userContext,
+            IClerkSyncService clerkSyncService
             )
         {
             _userRepository = userRepository;
             _auditLogRepository = auditLogRepository;
             _roleRepository = roleRepository;
             _userContext = userContext;
+            _clerkSyncService = clerkSyncService;
         }
 
         public async Task<Result<CreateUserResponse>> Handle(CreateUserCommand request, CancellationToken ct)
@@ -75,6 +78,9 @@ namespace Application.Users.Commands.CreateUser
                 IpAddress = _userContext.GetClientIp(),
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
+
+            // Sync the role to Clerk's public metadata
+            await _clerkSyncService.UpdateUserRoleAsync(newUser.ClerkId, defaultRole.Name, ct);
 
             return Result<CreateUserResponse>.Success(new CreateUserResponse
             {

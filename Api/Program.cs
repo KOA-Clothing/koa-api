@@ -85,6 +85,7 @@ builder.Services.AddScoped<ISha256HashingService, Sha256HashingService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<IEmailService, AzureEmailService>();
+builder.Services.AddHttpClient<IClerkSyncService, ClerkSyncService>();
 
 // Register Repositories
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
