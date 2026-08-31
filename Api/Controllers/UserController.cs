@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/auth")]
+    [Route("api/v1/users")]
     public class UserController : ControllerBase
     {
         private readonly IMediator _mediator;

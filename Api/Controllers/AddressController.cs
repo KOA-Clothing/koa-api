@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/user/address")]
+    [Route("api/v1/user/addresses")]
     [Authorize]
     public class AddressController : ControllerBase
     {
