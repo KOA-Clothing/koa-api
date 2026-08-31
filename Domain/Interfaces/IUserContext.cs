@@ -6,8 +6,9 @@ namespace Domain.Interfaces
 {
     public interface IUserContext
     {
-        public Guid GetUserId();
+        Guid GetUserId();
+        string GetClerkUserId();
         string GetUserEmail();
-        public string GetClientIp();
+        string GetClientIp();
     }
 }

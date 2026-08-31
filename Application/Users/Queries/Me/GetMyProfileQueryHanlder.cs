@@ -3,14 +3,14 @@ using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using MediatR;
 
-namespace Application.Authentication.Queries.Me
+namespace Application.Users.Queries.Me
 {
-    public class GetMyProfileHanlder : IRequestHandler<GetMyProfileQuery, Result<GetMyProfileResponse>>
+    public class GetMyProfileQueryHanlder : IRequestHandler<GetMyProfileQuery, Result<GetMyProfileResponse>>
     {
         private readonly IUserRepository _userRepository;
         private readonly IUserContext _userContext;
 
-        public GetMyProfileHanlder(
+        public GetMyProfileQueryHanlder(
             IUserRepository userRepository, 
             IUserContext userContext
             )

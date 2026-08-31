@@ -1,5 +1,5 @@
 ﻿using Api.Extensions;
-using Application.Authentication.Queries.Me;
+using Application.Users.Queries.Me;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Application.Authentication.Queries.Me
+namespace Application.Users.Queries.Me
 {
     public class GetMyProfileResponse
     {

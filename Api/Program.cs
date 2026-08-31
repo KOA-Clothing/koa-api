@@ -1,6 +1,5 @@
 using Application.Address.Commands.Delete;
 using Application.Address.Commands.Update;
-using Application.Authentication.Queries.Me;
 using Application.PhoneNumber.Commands.ChangeDefault;
 using Application.PhoneNumber.Commands.Create;
 using Application.PhoneNumber.Commands.Delete;
@@ -19,6 +18,7 @@ using Application.Users.Commands.DeleteUser;
 using Application.Users.Commands.UpdateUser;
 using Application.Users.Queries.GetAddressById;
 using Application.Users.Queries.GetAllAddresses;
+using Application.Users.Queries.Me;
 using Domain.Behaviors;
 using Domain.Configurations;
 using Domain.Interfaces;
@@ -65,7 +65,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
 
-            RoleClaimType = "role",
+            RoleClaimType = ClaimTypes.Role,
             NameClaimType = ClaimTypes.NameIdentifier
         };
     });
@@ -153,7 +153,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: allowNextJsOrigin,
         policy =>
         {
-            policy.WithOrigins("http://localhost:3000") 
+            policy.WithOrigins("http://localhost:3000", "https://wzr6stp0-44330.asse.devtunnels.ms") 
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
