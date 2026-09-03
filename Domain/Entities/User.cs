@@ -35,6 +35,10 @@ namespace Domain.Entities
         [Column("last_name")]
         public string LastName { get; set; } = string.Empty;
 
+        [StringLength(2048)]
+        [Column("profile_image_url")]
+        public string? ProfileImageUrl { get; set; }
+
         [Required]
         [Column("role_id")]
         public Guid RoleId { get; set; }

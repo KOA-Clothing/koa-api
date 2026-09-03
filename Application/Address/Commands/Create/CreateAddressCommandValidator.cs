@@ -7,6 +7,12 @@ namespace Application.Users.Commands.CreateAddress
     {
         public CreateAddressCommandValidator()
         {
+            RuleFor(x => x.Label)
+                .NotEmpty()
+                .WithMessage("Label is required.")
+                .MaximumLength(100)
+                .WithMessage("Label cannot exceed 100 characters.");
+
             RuleFor(x => x.HouseNo)
                 .NotEmpty()
                 .WithMessage("House/Building number is required.")

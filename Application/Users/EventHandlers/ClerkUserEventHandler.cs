@@ -1,6 +1,6 @@
-﻿using Application.Users.Commands.CreateUser;
-using Application.Users.Commands.DeleteUser;
-using Application.Users.Commands.UpdateUser;
+﻿using Application.Users.Events.CreateUser;
+using Application.Users.Events.DeleteUser;
+using Application.Users.Events.UpdateUser;
 using Domain.Models.ClerkEvents;
 using Domain.Models.ClerkEvents.Users;
 using MediatR;

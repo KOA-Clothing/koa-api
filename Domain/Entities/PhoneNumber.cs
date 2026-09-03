@@ -19,6 +19,11 @@ namespace Domain.Entities
         public Guid UserId { get; set; }
 
         [Required]
+        [StringLength(100)]
+        [Column("label")]
+        public string Label { get; set; }
+
+        [Required]
         [StringLength(20)]
         [Column("phone_number")]
         public string PhoneNo { get; set; } = string.Empty;

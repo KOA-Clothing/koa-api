@@ -6,6 +6,6 @@ namespace Domain.Interfaces
 {
     public interface IClerkSyncService
     {
-        Task UpdateUserRoleAsync(string clerkId, string roleName, CancellationToken ct = default);
+        Task SetUserMetadataAsync(string clerkId, string roleName, bool onboardingStatus, CancellationToken ct = default);
     }
 }

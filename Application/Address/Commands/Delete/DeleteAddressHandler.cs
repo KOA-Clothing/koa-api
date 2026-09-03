@@ -4,6 +4,7 @@ using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -17,25 +18,35 @@ namespace Application.Address.Commands.Delete
         private readonly IAddressRepository _addressRepository;
         private readonly IUserContext _userContext;
         private readonly IAuditLogRepository _auditLogRepository;
+        private readonly IUserRepository _userRepository;
 
         public DeleteAddressHandler(
             IUserContext userContext,
             IAddressRepository addressRepository,
-            IAuditLogRepository auditLogRepository
+            IAuditLogRepository auditLogRepository,
+            IUserRepository userRepository
             )
         {
             _userContext = userContext;
             _addressRepository = addressRepository;
             _auditLogRepository = auditLogRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<Result<DeleteAddressResponse>> Handle(DeleteAddressCommand request, CancellationToken ct)
         {
-            var userId = _userContext.GetUserId();
+            var clerkUserId = _userContext.GetClerkUserId();
 
-            if (userId == Guid.Empty)
+            if (clerkUserId == string.Empty)
             {
                 return Result<DeleteAddressResponse>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
+            }
+
+            var user = await _userRepository.GetByClerkUserIdAsync(clerkUserId, ct);
+
+            if (user == null)
+            {
+                return Result<DeleteAddressResponse>.Failure("User not found.", ErrorCodes.UserNotFound);
             }
 
             var deleted = await _addressRepository.DeleteAsync(request.AddressId, ct);
@@ -46,15 +57,14 @@ namespace Application.Address.Commands.Delete
             }
 
             var clientIp = _userContext.GetClientIp();
-            var userEmail = _userContext.GetUserEmail();
 
             await _auditLogRepository.AddAsync(new AuditLog
             {
                 Id = Guid.NewGuid(),
-                UserId = userId,
+                UserId = user.Id,
                 Action = AuditLogActions.DefaultAddressChanged,
                 EntityId = deleted.Id,
-                Description = $"User {userEmail} deleted the address {deleted.Id}.",
+                Description = $"User {user.Email} deleted the address {deleted.Id}.",
                 IpAddress = clientIp,
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);

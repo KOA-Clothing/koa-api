@@ -1,5 +1,6 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Models;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -67,6 +68,55 @@ namespace Infrastructure.Repositories
             _dbContext.Users.Update(user);
             await _dbContext.SaveChangesAsync(ct);
             return user;
+        }
+
+        public async Task<UserProfileDto?> GetProfileAsync(string clerkUserId, CancellationToken ct = default)
+        {
+            return await _dbContext.Users
+            .AsNoTracking()
+            .Where(u => u.ClerkId == clerkUserId && u.DeletedAt == null)
+            .Select(u => new UserProfileDto
+            {
+                Id = u.Id,
+                Email = u.Email,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                ProfileImageUrl = u.ProfileImageUrl ?? string.Empty,
+                Addresses = u.Addresses
+                    .Where(a => a.DeletedAt == null)
+                    .Select(a => new AddressDto
+                    {
+                        Id = a.Id,
+                        Label = a.Label,
+                        HouseNo = a.HouseNo,
+                        AddressLine1 = a.AddressLine1,
+                        AddressLine2 = a.AddressLine2,
+                        City = a.City,
+                        Province = a.Province,
+                        Zipcode = a.Zipcode,
+                        Country = a.Country,
+                        Type = a.Type,
+                        IsDefault = a.IsDefault,
+                        CreatedAt = a.UpdatedAt,
+                        UpdatedAt = a.UpdatedAt
+                    }).ToList(),
+                PhoneNumbers = u.PhoneNumbers
+                    .Where(p => p.DeletedAt == null)
+                    .Select(p => new PhoneNumberDto
+                    {
+                        Id = p.Id,
+                        Label = p.Label,
+                        PhoneNo = p.PhoneNo,
+                        CountryCode = p.CountryCode,
+                        Type = p.Type,
+                        IsDefault = p.IsDefault,
+                        IsVerified = p.IsVerified,
+                        IsActive = p.IsActive,
+                        CreatedAt = p.CreatedAt,
+                        UpdatedAt = p.UpdatedAt
+                    }).ToList()
+            })
+            .FirstOrDefaultAsync(ct);
         }
     }
 }

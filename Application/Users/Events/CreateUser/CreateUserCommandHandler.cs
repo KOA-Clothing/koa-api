@@ -3,13 +3,9 @@ using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 
-namespace Application.Users.Commands.CreateUser
+namespace Application.Users.Events.CreateUser
 {
     public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<CreateUserResponse>>
     {
@@ -80,7 +76,7 @@ namespace Application.Users.Commands.CreateUser
             }, ct);
 
             // Sync the role to Clerk's public metadata
-            await _clerkSyncService.UpdateUserRoleAsync(newUser.ClerkId, defaultRole.Name, ct);
+            await _clerkSyncService.SetUserMetadataAsync(newUser.ClerkId, defaultRole.Name, false, ct);
 
             return Result<CreateUserResponse>.Success(new CreateUserResponse
             {

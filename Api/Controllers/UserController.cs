@@ -11,7 +11,6 @@ namespace Api.Controllers
     public class UserController : ControllerBase
     {
         private readonly IMediator _mediator;
-        private readonly IConfiguration _configuration;
 
         public UserController(
             IMediator mediator, 
@@ -19,14 +18,13 @@ namespace Api.Controllers
             )
         {
             _mediator = mediator;
-            _configuration = configuration;
         }
 
-        [HttpGet("me")]
-        [Authorize(Roles = "admin")]
-        public async Task<IActionResult> GetMyProfile(CancellationToken ct)
+        [HttpGet("profile")]
+        [Authorize]
+        public async Task<IActionResult> GetProfileAsync(CancellationToken ct)
         {
-            var query = new GetMyProfileQuery();
+            var query = new GetProfileQuery();
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

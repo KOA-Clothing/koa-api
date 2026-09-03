@@ -1,5 +1,4 @@
-﻿using Application.Users.Commands.CreateUser;
-using Domain.Behaviors;
+﻿using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
@@ -9,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 
-namespace Application.Users.Commands.UpdateUser
+namespace Application.Users.Events.UpdateUser
 {
     public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Result<UpdateUserResponse>>
     {

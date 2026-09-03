@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,5 +15,9 @@ namespace Domain.Interfaces.Repositories
         Task<User?> GetByClerkUserIdAsync(string ClerkId, CancellationToken ct = default);
         Task<User?> UpdateAsync(User user, CancellationToken ct = default);
         Task<User?> DeleteAsync(User user, CancellationToken ct = default);
+
+
+        //
+        Task<UserProfileDto?> GetProfileAsync(string clerkUserId, CancellationToken ct = default);
     }
 }

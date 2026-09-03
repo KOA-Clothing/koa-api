@@ -13,9 +13,9 @@ using Application.Sessions.Commands.RemoveSession;
 using Application.Sessions.Commands.RevokeSession;
 using Application.Users.Commands.ChangeDefaultAddress;
 using Application.Users.Commands.CreateAddress;
-using Application.Users.Commands.CreateUser;
-using Application.Users.Commands.DeleteUser;
-using Application.Users.Commands.UpdateUser;
+using Application.Users.Events.CreateUser;
+using Application.Users.Events.DeleteUser;
+using Application.Users.Events.UpdateUser;
 using Application.Users.Queries.GetAddressById;
 using Application.Users.Queries.GetAllAddresses;
 using Application.Users.Queries.Me;
@@ -102,7 +102,7 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Pendi
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RemoveSessionCommand).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RevokeSessionCommand).Assembly));
 
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetMyProfileQuery).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetProfileQuery).Assembly));
 
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateAddressCommand).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateAddressCommand).Assembly));

@@ -25,11 +25,12 @@ namespace Infrastructure.Services
                 new AuthenticationHeaderValue("Bearer", secretKey);
         }
 
-        public async Task UpdateUserRoleAsync(string clerkId, string roleName, CancellationToken ct = default)
+        public async Task SetUserMetadataAsync(string clerkId, string roleName, bool onboardingStatus, CancellationToken ct = default)
         {
             var payload = new
             {
-                public_metadata = new { role = roleName.ToLowerInvariant() }
+                public_metadata = new { role = roleName.ToLowerInvariant() },
+                onboarding_complete = onboardingStatus,
             };
 
             var content = new StringContent(

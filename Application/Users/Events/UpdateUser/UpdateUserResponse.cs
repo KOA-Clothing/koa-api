@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Application.Users.Commands.UpdateUser
+namespace Application.Users.Events.UpdateUser
 {
     public class UpdateUserResponse
     {

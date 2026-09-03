@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Application.Users.Commands.CreateUser
+namespace Application.Users.Events.CreateUser
 {
     public class CreateUserResponse
     {

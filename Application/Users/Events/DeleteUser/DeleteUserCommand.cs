@@ -1,11 +1,10 @@
-﻿using Application.Users.Commands.UpdateUser;
-using Domain.Behaviors;
+﻿using Domain.Behaviors;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Application.Users.Commands.DeleteUser
+namespace Application.Users.Events.DeleteUser
 {
     public record DeleteUserCommand(
         string ClerkId

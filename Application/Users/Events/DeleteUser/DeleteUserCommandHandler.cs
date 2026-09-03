@@ -1,5 +1,4 @@
-﻿using Application.Users.Commands.UpdateUser;
-using Domain.Behaviors;
+﻿using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
@@ -10,7 +9,7 @@ using System.Text;
 using System.Text.Json;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
-namespace Application.Users.Commands.DeleteUser
+namespace Application.Users.Events.DeleteUser
 {
     public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Result<DeleteUserResponse>>
     {

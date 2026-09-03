@@ -30,15 +30,21 @@ namespace Application.Users.Commands.CreateAddress
 
         public async Task<Result<CreateAddressResponse>> Handle(CreateAddressCommand request, CancellationToken ct)
         {
-            var userId = _userContext.GetUserId();
-            var userEmail = _userContext.GetUserEmail();
+            var clerkUserId = _userContext.GetClerkUserId();
 
-            if (userId == Guid.Empty)
+            if (clerkUserId == string.Empty)
             {
                 return Result<CreateAddressResponse>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
             }
 
-            var addressCount = await _addressRepository.GetCountAsync(userId, ct);
+            var user = await _userRepository.GetByClerkUserIdAsync(clerkUserId, ct);
+
+            if (user == null)
+            {
+                return Result<CreateAddressResponse>.Failure("User not found.", ErrorCodes.UserNotFound);
+            }
+
+            var addressCount = await _addressRepository.GetCountAsync(user.Id, ct);
 
             var isDefault = false;
 
@@ -50,7 +56,8 @@ namespace Application.Users.Commands.CreateAddress
             var address = await _addressRepository.AddAsync(new Domain.Entities.Address
             {
                 Id = Guid.NewGuid(),
-                UserId = userId,
+                Label = request.Label,
+                UserId = user.Id,
                 HouseNo = request.HouseNo,
                 AddressLine1 = request.AddressLine1,
                 AddressLine2 = request.AddressLine2,
@@ -73,7 +80,9 @@ namespace Application.Users.Commands.CreateAddress
 
             var auditLogValues = JsonSerializer.Serialize(new
             {
-                UserId = userId,
+                UserId = user.Id,
+                AddressId = address.Id,
+                Label = address.Label,
                 HouseNo = address.HouseNo,
                 AddressLine1 = address.AddressLine1,
                 AddressLine2 = address.AddressLine2,
@@ -85,11 +94,11 @@ namespace Application.Users.Commands.CreateAddress
             await _auditLogRepository.AddAsync(new AuditLog
             {
                 Id = Guid.NewGuid(),
-                UserId = userId,
+                UserId = user.Id,
                 Action = AuditLogActions.NewAddressCreated,
                 EntityId = address.Id,
                 Values = auditLogValues,
-                Description = $"User {userEmail} created a new address.",
+                Description = $"User {user.Email} created a new address.",
                 IpAddress = clientIp,
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
@@ -97,6 +106,7 @@ namespace Application.Users.Commands.CreateAddress
             return Result<CreateAddressResponse>.Success(new CreateAddressResponse
             {
                 Id = address.Id,
+                Label = address.Label,
                 HouseNo = address.HouseNo,
                 AddressLine1 = address.AddressLine1,
                 AddressLine2 = address.AddressLine2,

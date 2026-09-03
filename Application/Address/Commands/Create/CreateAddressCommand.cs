@@ -10,6 +10,7 @@ namespace Application.Users.Commands.CreateAddress
 {
     public class CreateAddressCommand : IRequest<Result<CreateAddressResponse>>
     {
+        public string Label { get; set; } = string.Empty;
         public string HouseNo { get; set; } = string.Empty;
         public string AddressLine1 { get; set; } = string.Empty;
         public string? AddressLine2 { get; set; }

@@ -1,4 +1,5 @@
 ﻿using Domain.Behaviors;
+using Domain.Models;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -6,7 +7,5 @@ using System.Text;
 
 namespace Application.Users.Queries.Me
 {
-    public class GetMyProfileQuery : IRequest<Result<GetMyProfileResponse>>
-    {
-    }
+    public record GetProfileQuery() : IRequest<Result<UserProfileDto>>;
 }

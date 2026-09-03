@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Application.Users.Commands.DeleteUser
+namespace Application.Users.Events.DeleteUser
 {
     public class DeleteUserResponse
     {

@@ -5,7 +5,6 @@ using Application.Users.Commands.ChangeDefaultAddress;
 using Application.Users.Commands.CreateAddress;
 using Application.Users.Queries.GetAddressById;
 using Application.Users.Queries.GetAllAddresses;
-using Domain.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/user/addresses")]
+    [Route("api/v1/addresses")]
     [Authorize]
     public class AddressController : ControllerBase
     {
