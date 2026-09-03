@@ -19,28 +19,38 @@ namespace Application.PhoneNumber.Commands.Create
         private readonly IUserContext _userContext;
         private readonly IPhoneNumberRepository _phoneNumberRepository;
         private readonly IAuditLogRepository _auditLogRepository;
+        private readonly IUserRepository _userRepository;
 
         public CreatePhoneNumberHandler(
             IUserContext userContext,
             IPhoneNumberRepository phoneNumberRepository,
-            IAuditLogRepository auditLogRepository
+            IAuditLogRepository auditLogRepository,
+            IUserRepository userRepository
             )
         {
             _userContext = userContext;
             _phoneNumberRepository = phoneNumberRepository;
             _auditLogRepository = auditLogRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<Result<CreatePhoneNumberResponse>> Handle(CreatePhoneNumberCommand request, CancellationToken ct)
         {
-            var userId = _userContext.GetUserId();
+            var clerkUserId = _userContext.GetClerkUserId();
 
-            if (userId == Guid.Empty)
+            if (clerkUserId == string.Empty)
             {
                 return Result<CreatePhoneNumberResponse>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
             }
 
-            var phoneNumberCount = await _phoneNumberRepository.GetCountAsync(userId, ct);
+            var user = await _userRepository.GetByClerkUserIdAsync(clerkUserId, ct);
+
+            if (user == null)
+            {
+                return Result<CreatePhoneNumberResponse>.Failure("User not found.", ErrorCodes.UserNotFound);
+            }
+
+            var phoneNumberCount = await _phoneNumberRepository.GetCountAsync(user.Id, ct);
 
             var isDefault = false;
 
@@ -53,7 +63,8 @@ namespace Application.PhoneNumber.Commands.Create
             var phoneNumber = await _phoneNumberRepository.AddAsync(new Domain.Entities.PhoneNumber
             {
                 Id = Guid.NewGuid(),
-                UserId = userId,
+                Label = request.Label,
+                UserId = user.Id,
                 PhoneNo = request.PhoneNumber,
                 CountryCode = "+94",
                 Type = request.Type,
@@ -61,7 +72,6 @@ namespace Application.PhoneNumber.Commands.Create
                 IsActive = true,
                 IsDefault = isDefault,
                 CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
             });
 
             if (phoneNumber == null)
@@ -70,23 +80,23 @@ namespace Application.PhoneNumber.Commands.Create
             }
 
             var clientIp = _userContext.GetClientIp();
-            var userEmail = _userContext.GetUserEmail();
 
             // Create an audit log
             var auditLogValues = JsonSerializer.Serialize(new
             {
-                UserId = userId,
+                UserId = user.Id,
+                Label = phoneNumber.Label,
                 PhoneNumber = phoneNumber.PhoneNo,
             });
 
             await _auditLogRepository.AddAsync(new AuditLog
             {
                 Id = Guid.NewGuid(),
-                UserId = userId,
+                UserId = user.Id,
                 Action = AuditLogActions.NewPhoneNumberCreated,
                 EntityId = phoneNumber.Id,
                 Values = auditLogValues,
-                Description = $"User {userEmail} added a new phone number.",
+                Description = $"User {user.Email} added a new phone number {phoneNumber.Id}.",
                 IpAddress = clientIp,
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
@@ -94,6 +104,7 @@ namespace Application.PhoneNumber.Commands.Create
             return Result<CreatePhoneNumberResponse>.Success(new CreatePhoneNumberResponse
             {
                 Id = phoneNumber.Id,
+                Label = phoneNumber.Label,
                 PhoneNumber = phoneNumber.PhoneNo,
                 CountryCode = phoneNumber.CountryCode,
                 Type = phoneNumber.Type,

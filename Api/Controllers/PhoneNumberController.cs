@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers
 {
     [ApiController]
-    [Route("api/v1/user/phone-numbers")]
+    [Route("api/v1/users/phone-numbers")]
     [Authorize]
     public class PhoneNumberController : ControllerBase
     {

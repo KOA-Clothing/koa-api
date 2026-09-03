@@ -1,8 +1,10 @@
-﻿using Application.Users.Queries.GetAllAddresses;
+﻿using Application.Users.Commands.CreateAddress;
+using Application.Users.Queries.GetAllAddresses;
 using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -14,29 +16,41 @@ namespace Application.PhoneNumber.Queries.GetAll
     {
         private readonly IUserContext _userContext;
         private readonly IPhoneNumberRepository _phoneNumberRepository;
+        private readonly IUserRepository _userRepository;
+
         public GetAllPhoneNumbersQueryHanlder(
             IUserContext userContext,
-            IPhoneNumberRepository phoneNumberRepository
+            IPhoneNumberRepository phoneNumberRepository,
+            IUserRepository userRepository
             )
         {
             _userContext = userContext;
             _phoneNumberRepository = phoneNumberRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<Result<List<GetAllPhoneNumbersResponse>>> Handle(GetAllPhoneNumbersQuery request, CancellationToken ct)
         {
-            var userId = _userContext.GetUserId();
+            var clerkUserId = _userContext.GetClerkUserId();
 
-            if (userId == Guid.Empty)
+            if (clerkUserId == string.Empty)
             {
                 return Result<List<GetAllPhoneNumbersResponse>>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
             }
 
-            var phoneNumbers = await _phoneNumberRepository.GetAllAsync(userId, ct);
+            var user = await _userRepository.GetByClerkUserIdAsync(clerkUserId, ct);
+
+            if (user == null)
+            {
+                return Result<List<GetAllPhoneNumbersResponse>>.Failure("User not found.", ErrorCodes.UserNotFound);
+            }
+
+            var phoneNumbers = await _phoneNumberRepository.GetAllAsync(user.Id, ct);
 
             List<GetAllPhoneNumbersResponse> response = phoneNumbers.Select(pn => new GetAllPhoneNumbersResponse
             {
                 Id = pn.Id,
+                Label = pn.Label,
                 PhoneNumber = pn.PhoneNo,
                 CountryCode = pn.CountryCode,
                 Type = pn.Type,

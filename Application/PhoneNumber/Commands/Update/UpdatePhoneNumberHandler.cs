@@ -1,4 +1,5 @@
 ﻿using Application.Address.Commands.Update;
+using Application.PhoneNumber.Commands.Delete;
 using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Interfaces;
@@ -17,25 +18,35 @@ namespace Application.PhoneNumber.Commands.Update
         private readonly IUserContext _userContext;
         private readonly IAuditLogRepository _auditLogRepository;
         private readonly IPhoneNumberRepository _phoneNumberRepository;
+        private readonly IUserRepository _userRepository;
 
         public UpdatePhoneNumberHandler(
             IPhoneNumberRepository phoneNumberRepository,
             IUserContext userContext,
-            IAuditLogRepository auditLogRepository
+            IAuditLogRepository auditLogRepository,
+            IUserRepository userRepository
             )
         {
             _phoneNumberRepository = phoneNumberRepository;
             _userContext = userContext;
             _auditLogRepository = auditLogRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<Result<UpdatePhoneNumberResponse>> Handle(UpdatePhoneNumberCommand request, CancellationToken ct)
         {
-            var userId = _userContext.GetUserId();
+            var clerkUserId = _userContext.GetClerkUserId();
 
-            if (userId == Guid.Empty)
+            if (clerkUserId == string.Empty)
             {
                 return Result<UpdatePhoneNumberResponse>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
+            }
+
+            var user = await _userRepository.GetByClerkUserIdAsync(clerkUserId, ct);
+
+            if (user == null)
+            {
+                return Result<UpdatePhoneNumberResponse>.Failure("User not found.", ErrorCodes.UserNotFound);
             }
 
             var current = await _phoneNumberRepository.GetByIdAsync(request.PhoneNumberId, ct);
@@ -45,6 +56,7 @@ namespace Application.PhoneNumber.Commands.Update
                 return Result<UpdatePhoneNumberResponse>.Failure("Address not found.", ErrorCodes.NotFound);
             }
 
+            current.Label = request.Label;
             current.PhoneNo = request.PhoneNumber;
             current.Type = request.Type;
             current.UpdatedAt = DateTimeOffset.UtcNow;
@@ -57,10 +69,10 @@ namespace Application.PhoneNumber.Commands.Update
             }
 
             var clientIp = _userContext.GetClientIp();
-            var userEmail = _userContext.GetUserEmail();
 
             var auditLogValues = JsonSerializer.Serialize(new
             {
+                Label = request.Label,
                 PhoneNumber = updated.PhoneNo,
                 Type = updated.Type,
             });
@@ -68,11 +80,11 @@ namespace Application.PhoneNumber.Commands.Update
             await _auditLogRepository.AddAsync(new AuditLog
             {
                 Id = Guid.NewGuid(),
-                UserId = userId,
+                UserId = user.Id,
                 Action = AuditLogActions.PhoneNumberUpdated,
                 EntityId = updated.Id,
                 Values = auditLogValues,
-                Description = $"User {userId} updated the phone number {updated.Id}.",
+                Description = $"User {user.Email} updated the phone number {updated.Id}.",
                 IpAddress = clientIp,
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
@@ -80,6 +92,7 @@ namespace Application.PhoneNumber.Commands.Update
             return Result<UpdatePhoneNumberResponse>.Success(new UpdatePhoneNumberResponse
             {
                 Id = updated.Id,
+                Label = updated.Label,
                 PhoneNumber = updated.PhoneNo,
                 CountryCode = updated.CountryCode,
                 Type = updated.Type,

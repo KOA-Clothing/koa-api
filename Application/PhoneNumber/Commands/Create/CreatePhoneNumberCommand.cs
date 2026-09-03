@@ -9,6 +9,7 @@ namespace Application.PhoneNumber.Commands.Create
 {
     public class CreatePhoneNumberCommand : IRequest<Result<CreatePhoneNumberResponse>>
     {
+        public string Label { get; set; }
         public string PhoneNumber { get; set; }
         public PhoneNumberType Type { get; set; }
 

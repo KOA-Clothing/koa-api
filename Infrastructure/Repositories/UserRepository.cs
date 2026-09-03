@@ -106,7 +106,7 @@ namespace Infrastructure.Repositories
                     {
                         Id = p.Id,
                         Label = p.Label,
-                        PhoneNo = p.PhoneNo,
+                        PhoneNumber = p.PhoneNo,
                         CountryCode = p.CountryCode,
                         Type = p.Type,
                         IsDefault = p.IsDefault,

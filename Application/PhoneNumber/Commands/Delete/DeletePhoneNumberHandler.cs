@@ -1,8 +1,10 @@
 ﻿using Application.Address.Commands.Delete;
+using Application.PhoneNumber.Commands.Create;
 using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -15,25 +17,35 @@ namespace Application.PhoneNumber.Commands.Delete
         private readonly IUserContext _userContext;
         private readonly IAuditLogRepository _auditLogRepository;
         private readonly IPhoneNumberRepository _phonenumberRepository;
+        private readonly IUserRepository _userRepository;
 
         public DeletePhoneNumberHandler(
             IPhoneNumberRepository phonenumberRepository,
             IUserContext userContext,
-            IAuditLogRepository auditLogRepository
+            IAuditLogRepository auditLogRepository,
+            IUserRepository userRepository
             )
         {
             _phonenumberRepository = phonenumberRepository;
             _userContext = userContext;
             _auditLogRepository = auditLogRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<Result<DeletePhoneNumberResponse>> Handle(DeletePhoneNumberCommand request, CancellationToken ct)
         {
-            var userId = _userContext.GetUserId();
+            var clerkUserId = _userContext.GetClerkUserId();
 
-            if (userId == Guid.Empty)
+            if (clerkUserId == string.Empty)
             {
                 return Result<DeletePhoneNumberResponse>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
+            }
+
+            var user = await _userRepository.GetByClerkUserIdAsync(clerkUserId, ct);
+
+            if (user == null)
+            {
+                return Result<DeletePhoneNumberResponse>.Failure("User not found.", ErrorCodes.UserNotFound);
             }
 
             var deleted = await _phonenumberRepository.DeleteAsync(request.PhoneNumberId, ct);
@@ -44,16 +56,15 @@ namespace Application.PhoneNumber.Commands.Delete
             }
 
             var clientIp = _userContext.GetClientIp();
-            var userEmail = _userContext.GetUserEmail();
 
             // Add audit log
             await _auditLogRepository.AddAsync(new AuditLog
             {
                 Id = Guid.NewGuid(),
-                UserId = userId,
+                UserId = user.Id,
                 Action = AuditLogActions.PhoneNumberDeleted,
                 EntityId = deleted.Id,
-                Description = $"User {userEmail} deleted the phone number {deleted.Id}.",
+                Description = $"User {user.Email} deleted the phone number {deleted.Id}.",
                 IpAddress = clientIp,
                 CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
