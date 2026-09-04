@@ -13,5 +13,6 @@ namespace Application.Users.Events.CreateUser
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string RoleName { get; set; }
+        public bool PasswordEnabled { get; set; }
     }
 }

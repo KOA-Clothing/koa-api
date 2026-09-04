@@ -319,6 +319,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("last_name");
 
+                    b.Property<bool>("PasswordEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("password_enabled");
+
                     b.Property<string>("ProfileImageUrl")
                         .HasMaxLength(2048)
                         .HasColumnType("character varying(2048)")

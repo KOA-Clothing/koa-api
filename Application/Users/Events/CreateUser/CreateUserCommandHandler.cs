@@ -46,7 +46,8 @@ namespace Application.Users.Events.CreateUser
                 Email = request.Email,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
-                RoleId = defaultRole.Id
+                RoleId = defaultRole.Id,
+                PasswordEnabled = request.PasswordEnabled
             };
             var newUser = await _userRepository.AddAsync(user, ct);
 
@@ -85,7 +86,8 @@ namespace Application.Users.Events.CreateUser
                 RoleId = defaultRole.Id,
                 FirstName = newUser.FirstName,
                 LastName = newUser.LastName,
-                RoleName = defaultRole.Name
+                RoleName = defaultRole.Name,
+                PasswordEnabled = newUser.PasswordEnabled,
             });
             
         }

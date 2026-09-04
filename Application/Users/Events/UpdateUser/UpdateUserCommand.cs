@@ -10,6 +10,7 @@ namespace Application.Users.Events.UpdateUser
         string ClerkId,
         string Email,
         string FirstName,
-        string LastName
+        string LastName,
+        bool PasswordEnabled
     ) : IRequest<Result<UpdateUserResponse>>;
 }

@@ -42,6 +42,7 @@ namespace Application.Users.Events.UpdateUser
             user.FirstName = request.FirstName;
             user.LastName = request.LastName;
             user.Email = request.Email;
+            user.PasswordEnabled = request.PasswordEnabled;
 
             // update user record
             var updated = await _userRepository.UpdateAsync(user, ct);
@@ -56,7 +57,7 @@ namespace Application.Users.Events.UpdateUser
                 UserId = updated.Id,
                 FirstName = updated.FirstName,
                 LastName = updated.LastName,
-                email = updated.Email
+                email = updated.Email,
             });
 
             await _auditLogRepository.AddAsync(new AuditLog
@@ -78,6 +79,7 @@ namespace Application.Users.Events.UpdateUser
                 Email = updated.Email,
                 FirstName = updated.FirstName,
                 LastName = updated.LastName,
+                PasswordEnabled = updated.PasswordEnabled.ToString(),
                 UpdatedAt = updated.UpdatedAt
             });
         }

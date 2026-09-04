@@ -10,6 +10,7 @@ namespace Application.Users.Events.CreateUser
         string ClerkId,
         string Email,
         string FirstName,
-        string LastName
+        string LastName,
+        bool PasswordEnabled
     ) : IRequest<Result<CreateUserResponse>>;
 }

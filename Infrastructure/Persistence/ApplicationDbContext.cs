@@ -19,6 +19,7 @@ namespace Infrastructure.Persistence
         public DbSet<PhoneNumber> PhoneNumbers { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<UserSession> UserSessions { get; set; }
+        public DbSet<UserExternalAccount> UserExternalAccounts { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

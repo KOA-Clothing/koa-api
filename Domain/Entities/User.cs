@@ -43,11 +43,11 @@ namespace Domain.Entities
         [Column("role_id")]
         public Guid RoleId { get; set; }
 
+        [Column("password_enabled")]
+        public bool PasswordEnabled { get; set; } = false;
+
         [Column("is_active")]
         public bool IsActive { get; set; } = true;
-
-        //[Column("is_verified")]
-        //public bool IsVerified { get; set; } = false;
 
         [Column("created_at")]
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
@@ -69,6 +69,6 @@ namespace Domain.Entities
 
         public ICollection<PhoneNumber> PhoneNumbers { get; set; } = new List<PhoneNumber>();
 
-        //public ICollection<EmailVerification> EmailVerifications { get; set; } = new List<EmailVerification>();
+        public ICollection<UserExternalAccount> ExternalAccounts { get; set; } = new List<UserExternalAccount>();
     }
 }

@@ -21,6 +21,9 @@ namespace Domain.Models.ClerkEvents.Users
 
         [JsonPropertyName("primary_email_address_id")]
         public string? PrimaryEmailAddressId { get; set; }
+
+        [JsonPropertyName("password_enabled")]
+        public bool PasswordEnabled { get; set; }
     }
 
     public class ClerkEmailAddress

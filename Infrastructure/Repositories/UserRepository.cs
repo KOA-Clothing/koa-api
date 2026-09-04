@@ -81,6 +81,7 @@ namespace Infrastructure.Repositories
                 Email = u.Email,
                 FirstName = u.FirstName,
                 LastName = u.LastName,
+                PasswordEnabled = u.PasswordEnabled,
                 ProfileImageUrl = u.ProfileImageUrl ?? string.Empty,
                 Addresses = u.Addresses
                     .Where(a => a.DeletedAt == null)

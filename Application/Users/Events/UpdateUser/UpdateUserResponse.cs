@@ -11,6 +11,7 @@ namespace Application.Users.Events.UpdateUser
         public string Email { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
+        public string PasswordEnabled { get; set; }
         public DateTimeOffset UpdatedAt { get; set; }
     }
 }
