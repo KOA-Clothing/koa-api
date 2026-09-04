@@ -17,6 +17,7 @@ namespace Domain.Behaviors
         public const string UserRegistered = "New User Registered";
         public const string UserUpdated = "User Information Updated";
         public const string UserDeleted = "User Deleted";
+        public const string UserPasswordUpdated = "User Password Updated";
 
         // Session
         public const string SessionCreated = "Session Created";

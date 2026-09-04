@@ -55,6 +55,23 @@ namespace Infrastructure.Repositories
                 _dbContext.Users.Update(user);
             }
 
+            // Newly linked external accounts (not yet persisted) must be inserted, not updated.
+            // EF Core treats an untracked child discovered in a tracked graph with a non-default
+            // Guid key as an existing row, so SaveChanges would emit an UPDATE and fail with a
+            // DbUpdateConcurrencyException. Explicitly mark new ones as Added.
+            var existingIds = new HashSet<Guid>(await _dbContext.UserExternalAccounts
+                .Where(e => e.UserId == user.Id)
+                .Select(e => e.Id)
+                .ToListAsync(ct));
+
+            foreach (var externalAccount in user.ExternalAccounts)
+            {
+                if (!existingIds.Contains(externalAccount.Id))
+                {
+                    _dbContext.Entry(externalAccount).State = EntityState.Added;
+                }
+            }
+
             await _dbContext.SaveChangesAsync(ct);
             return user;
         }

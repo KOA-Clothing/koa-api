@@ -68,5 +68,16 @@ namespace Infrastructure.Services
                 "application/json"
             );
         }
+
+        public async Task UpdatePasswordAsync(string clerkUserId, string password, CancellationToken ct = default)
+        {
+            var payload = new
+            {
+                password = password
+            };
+
+            var response = await _httpClient.PatchAsync($"users/{clerkUserId}", GetJsonContent(payload), ct);
+            response.EnsureSuccessStatusCode();
+        }
     }
 }

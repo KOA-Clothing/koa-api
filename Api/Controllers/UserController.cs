@@ -1,4 +1,5 @@
 ﻿using Api.Extensions;
+using Application.Users.Commands.UpdatePassword;
 using Application.Users.Commands.UpdateUser;
 using Application.Users.Queries.Me;
 using MediatR;
@@ -33,6 +34,14 @@ namespace Api.Controllers
         [HttpPut("profile")]
         [Authorize]
         public async Task<IActionResult> UpdateProfile(UpdateUserCommand command, CancellationToken ct)
+        {
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPut("password")]
+        [Authorize]
+        public async Task<IActionResult> UpdatePassword(UpdatePasswordCommand command, CancellationToken ct)
         {
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
