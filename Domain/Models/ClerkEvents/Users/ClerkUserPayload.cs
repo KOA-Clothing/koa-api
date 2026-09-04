@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -24,11 +25,29 @@ namespace Domain.Models.ClerkEvents.Users
 
         [JsonPropertyName("password_enabled")]
         public bool PasswordEnabled { get; set; }
+
+        [JsonPropertyName("external_accounts")]
+        public List<ClerkExternalAccount> ExternalAccounts { get; set; } = new();
     }
 
     public class ClerkEmailAddress
     {
         [JsonPropertyName("email_address")]
         public string EmailAddress { get; set; } = string.Empty;
+    }
+
+    public class ClerkExternalAccount
+    {
+        [JsonPropertyName("id")]
+        public string Id { get; set; }
+
+        [JsonPropertyName("provider")]
+        public SsoProvider Provider { get; set; }
+
+        [JsonPropertyName("provider_user_id")]
+        public string ProviderUserId { get; set; }
+
+        [JsonPropertyName("email_address")]
+        public string EmailAddress { get; set; }
     }
 }

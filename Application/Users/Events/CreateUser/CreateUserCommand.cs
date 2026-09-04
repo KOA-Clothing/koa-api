@@ -1,4 +1,5 @@
 ﻿using Domain.Behaviors;
+using Domain.Models.ClerkEvents.Users;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,7 @@ namespace Application.Users.Events.CreateUser
         string Email,
         string FirstName,
         string LastName,
-        bool PasswordEnabled
+        bool PasswordEnabled,
+        List<ExternalAccountDto> ExternalAccounts
     ) : IRequest<Result<CreateUserResponse>>;
 }

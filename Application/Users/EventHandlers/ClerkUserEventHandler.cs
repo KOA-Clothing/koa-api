@@ -27,14 +27,22 @@ namespace Application.Users.EventHandlers
             var data = notification.Data;
             var email = data.EmailAddresses.FirstOrDefault()?.EmailAddress ?? string.Empty;
 
+            // Map Clerk external accounts
+            var externalAccounts = data.ExternalAccounts?.Select(ea => new ExternalAccountDto
+            {
+                Provider = ea.Provider,
+                ProviderUserId = ea.ProviderUserId,
+                EmailAddress = ea.EmailAddress
+            }).ToList() ?? new List<ExternalAccountDto>();
+
             switch (notification.Type)
             {
                 case "user.created":
-                    await _mediator.Send(new CreateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.PasswordEnabled), cancellationToken);
+                    await _mediator.Send(new CreateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.PasswordEnabled, externalAccounts), cancellationToken);
                     break;
 
                 case "user.updated":
-                    await _mediator.Send(new UpdateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.PasswordEnabled), cancellationToken);
+                    await _mediator.Send(new UpdateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.PasswordEnabled, externalAccounts), cancellationToken);
                     break;
 
                 case "user.deleted":

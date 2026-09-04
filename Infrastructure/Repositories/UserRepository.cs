@@ -1,6 +1,7 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
+using Domain.Models.ClerkEvents.Users;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -57,6 +58,7 @@ namespace Infrastructure.Repositories
         {
             return await _dbContext.Users
                 .Include(u => u.Role)
+                .Include(u => u.ExternalAccounts)
                 .FirstOrDefaultAsync(u => u.ClerkId == ClerkId, ct);
         }
 
@@ -115,6 +117,12 @@ namespace Infrastructure.Repositories
                         IsActive = p.IsActive,
                         CreatedAt = p.CreatedAt,
                         UpdatedAt = p.UpdatedAt
+                    }).ToList(),
+                ExternalAccounts = u.ExternalAccounts.Select(ea => new ExternalAccountDto
+                    {
+                        Provider = ea.Provider,
+                        ProviderUserId = ea.ProviderUserId,
+                        EmailAddress = ea.EmailAddress,
                     }).ToList()
             })
             .FirstOrDefaultAsync(ct);

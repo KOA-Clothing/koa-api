@@ -2,6 +2,7 @@
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Domain.Models.ClerkEvents.Users;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -44,6 +45,44 @@ namespace Application.Users.Events.UpdateUser
             user.Email = request.Email;
             user.PasswordEnabled = request.PasswordEnabled;
 
+            var incomingAccounts = request.ExternalAccounts.Select(ea => new ExternalAccountDto
+            {
+                Provider = ea.Provider,
+                ProviderUserId = ea.ProviderUserId,
+                EmailAddress = ea.EmailAddress
+            }).ToList();
+
+            // 2. Remove orphaned external accounts (unlinked by user in Clerk)
+            var accountsToRemove = user.ExternalAccounts
+                .Where(existing => !incomingAccounts.Any(inc =>
+                    inc.Provider == existing.Provider &&
+                    inc.ProviderUserId == existing.ProviderUserId))
+                .ToList();
+
+            foreach (var account in accountsToRemove)
+            {
+                user.ExternalAccounts.Remove(account);
+            }
+
+            // 3. Add new external accounts (newly linked by user in Clerk)
+            foreach (var incoming in incomingAccounts)
+            {
+                var exists = user.ExternalAccounts.Any(existing =>
+                    existing.Provider == incoming.Provider &&
+                    existing.ProviderUserId == incoming.ProviderUserId);
+
+                if (!exists)
+                {
+                    user.ExternalAccounts.Add(new UserExternalAccount
+                    {
+                        UserId = user.Id,
+                        Provider = incoming.Provider,
+                        ProviderUserId = incoming.ProviderUserId,
+                        EmailAddress = incoming.EmailAddress
+                    });
+                }
+            }
+
             // update user record
             var updated = await _userRepository.UpdateAsync(user, ct);
             if (updated == null)
@@ -58,6 +97,7 @@ namespace Application.Users.Events.UpdateUser
                 FirstName = updated.FirstName,
                 LastName = updated.LastName,
                 email = updated.Email,
+                ActiveProviders = updated.ExternalAccounts.Select(e => e.Provider.ToString())
             });
 
             await _auditLogRepository.AddAsync(new AuditLog

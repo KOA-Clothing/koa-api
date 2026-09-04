@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain.Models.ClerkEvents.Users;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -14,5 +15,6 @@ namespace Application.Users.Events.CreateUser
         public string LastName { get; set; }
         public string RoleName { get; set; }
         public bool PasswordEnabled { get; set; }
+        public List<ExternalAccountDto> ExternalAccounts { get; set; }
     }
 }

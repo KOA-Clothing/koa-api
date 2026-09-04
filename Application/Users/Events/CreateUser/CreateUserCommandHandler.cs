@@ -47,7 +47,15 @@ namespace Application.Users.Events.CreateUser
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 RoleId = defaultRole.Id,
-                PasswordEnabled = request.PasswordEnabled
+                PasswordEnabled = request.PasswordEnabled,
+                ExternalAccounts = request.ExternalAccounts.Select(ea => new UserExternalAccount
+                {
+                    Id = Guid.NewGuid(),
+                    Provider = ea.Provider,
+                    ProviderUserId = ea.ProviderUserId,
+                    EmailAddress = ea.EmailAddress,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                }).ToList()
             };
             var newUser = await _userRepository.AddAsync(user, ct);
 
@@ -62,7 +70,8 @@ namespace Application.Users.Events.CreateUser
                 UserId = newUser.Id,
                 FirstName = newUser.FirstName,
                 LastName = newUser.LastName,
-                RoleId = newUser.RoleId
+                RoleId = newUser.RoleId,
+                ExternalProviders = newUser.ExternalAccounts.Select(e => e.Provider.ToString())
             });
 
             await _auditLogRepository.AddAsync(new AuditLog

@@ -1,4 +1,5 @@
-﻿using Domain.Interfaces.Clerk;
+﻿using Domain.Helpers;
+using Domain.Interfaces.Clerk;
 using Domain.Models.ClerkEvents;
 using Domain.Models.ClerkEvents.Sessions;
 using Domain.Models.ClerkEvents.Users;
@@ -6,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Infrastructure.Clerk
 {
@@ -22,7 +24,8 @@ namespace Infrastructure.Clerk
             var type = typeElement.GetString();
             var options = new JsonSerializerOptions 
             { 
-                PropertyNameCaseInsensitive = true 
+                PropertyNameCaseInsensitive = true,
+                Converters = { new SsoProviderJsonConverter() }
             };
 
             return type switch
