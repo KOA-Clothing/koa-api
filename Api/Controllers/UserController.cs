@@ -1,4 +1,5 @@
 ﻿using Api.Extensions;
+using Application.Users.Commands.UpdateUser;
 using Application.Users.Queries.Me;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +27,14 @@ namespace Api.Controllers
         {
             var query = new GetProfileQuery();
             var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPut("profile")]
+        [Authorize]
+        public async Task<IActionResult> UpdateProfile(UpdateUserCommand command, CancellationToken ct)
+        {
+            var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
     }

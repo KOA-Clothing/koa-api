@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
@@ -33,14 +34,39 @@ namespace Infrastructure.Services
                 onboarding_complete = onboardingStatus,
             };
 
-            var content = new StringContent(
-                JsonSerializer.Serialize(payload),
-                Encoding.UTF8,
-                "application/json");
+            //var content = new StringContent(
+            //    JsonSerializer.Serialize(payload),
+            //    Encoding.UTF8,
+            //    "application/json");
 
-            var response = await _httpClient.PatchAsync($"users/{clerkId}/metadata", content, ct);
+            var response = await _httpClient.PatchAsync($"users/{clerkId}/metadata", GetJsonContent(payload), ct);
 
             response.EnsureSuccessStatusCode();
+        }
+
+        public async Task UpdateUserProfileAsync(string clerkUserId, string firstName, string lastName, CancellationToken ct = default)
+        {
+            
+            var userPayload = new {
+                first_name = firstName,
+                last_name = lastName,
+            };
+
+            var response = await _httpClient.PatchAsync(
+                $"users/{clerkUserId}", 
+                GetJsonContent(userPayload)
+            );
+
+            response.EnsureSuccessStatusCode();
+        }
+
+        private static StringContent GetJsonContent(object data)
+        {
+            return new StringContent(
+                JsonSerializer.Serialize(data),
+                Encoding.UTF8,
+                "application/json"
+            );
         }
     }
 }

@@ -7,5 +7,6 @@ namespace Domain.Interfaces
     public interface IClerkSyncService
     {
         Task SetUserMetadataAsync(string clerkId, string roleName, bool onboardingStatus, CancellationToken ct = default);
+        Task UpdateUserProfileAsync(string clerkUserId, string firstName, string lastName, CancellationToken ct = default);
     }
 }
