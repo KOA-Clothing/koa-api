@@ -44,6 +44,7 @@ namespace Application.Users.Events.UpdateUser
             user.LastName = request.LastName;
             user.Email = request.Email;
             user.PasswordEnabled = request.PasswordEnabled;
+            user.UpdatedAt = DateTimeOffset.UtcNow;
 
             var incomingAccounts = request.ExternalAccounts.Select(ea => new ExternalAccountDto
             {
@@ -75,10 +76,12 @@ namespace Application.Users.Events.UpdateUser
                 {
                     user.ExternalAccounts.Add(new UserExternalAccount
                     {
+                        Id = Guid.NewGuid(),
                         UserId = user.Id,
                         Provider = incoming.Provider,
                         ProviderUserId = incoming.ProviderUserId,
-                        EmailAddress = incoming.EmailAddress
+                        EmailAddress = incoming.EmailAddress,
+                        CreatedAt = DateTimeOffset.UtcNow,
                     });
                 }
             }

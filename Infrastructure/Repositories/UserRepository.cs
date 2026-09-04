@@ -49,7 +49,12 @@ namespace Infrastructure.Repositories
         {
             user.UpdatedAt = DateTimeOffset.UtcNow;
 
-            _dbContext.Users.Update(user);
+            var entry = _dbContext.Entry(user);
+            if (entry.State == EntityState.Detached)
+            {
+                _dbContext.Users.Update(user);
+            }
+
             await _dbContext.SaveChangesAsync(ct);
             return user;
         }
