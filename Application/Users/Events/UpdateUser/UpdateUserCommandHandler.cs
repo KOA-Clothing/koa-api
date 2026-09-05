@@ -43,6 +43,7 @@ namespace Application.Users.Events.UpdateUser
             user.FirstName = request.FirstName;
             user.LastName = request.LastName;
             user.Email = request.Email;
+            user.ProfileImageUrl = request.ProfileImageUrl;
             user.PasswordEnabled = request.PasswordEnabled;
             user.UpdatedAt = DateTimeOffset.UtcNow;
 

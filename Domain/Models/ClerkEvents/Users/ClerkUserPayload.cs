@@ -17,6 +17,9 @@ namespace Domain.Models.ClerkEvents.Users
         [JsonPropertyName("last_name")]
         public string? LastName { get; set; }
 
+        [JsonPropertyName("image_url")]
+        public string? ProfileImageUrl { get; set; }
+
         [JsonPropertyName("email_addresses")]
         public List<ClerkEmailAddress> EmailAddresses { get; set; } = [];
 

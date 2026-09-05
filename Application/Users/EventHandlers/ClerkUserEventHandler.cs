@@ -38,11 +38,11 @@ namespace Application.Users.EventHandlers
             switch (notification.Type)
             {
                 case "user.created":
-                    await _mediator.Send(new CreateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.PasswordEnabled, externalAccounts), cancellationToken);
+                    await _mediator.Send(new CreateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.ProfileImageUrl ?? "", data.PasswordEnabled, externalAccounts), cancellationToken);
                     break;
 
                 case "user.updated":
-                    await _mediator.Send(new UpdateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.PasswordEnabled, externalAccounts), cancellationToken);
+                    await _mediator.Send(new UpdateUserCommand(data.Id, email, data.FirstName ?? "", data.LastName ?? "", data.ProfileImageUrl ?? "", data.PasswordEnabled, externalAccounts), cancellationToken);
                     break;
 
                 case "user.deleted":

@@ -46,6 +46,7 @@ namespace Application.Users.Events.CreateUser
                 Email = request.Email,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
+                ProfileImageUrl = request.ProfileImageUrl,
                 RoleId = defaultRole.Id,
                 PasswordEnabled = request.PasswordEnabled,
                 ExternalAccounts = request.ExternalAccounts.Select(ea => new UserExternalAccount

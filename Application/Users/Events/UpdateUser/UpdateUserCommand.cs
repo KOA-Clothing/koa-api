@@ -12,6 +12,7 @@ namespace Application.Users.Events.UpdateUser
         string Email,
         string FirstName,
         string LastName,
+        string ProfileImageUrl,
         bool PasswordEnabled,
         List<ExternalAccountDto> ExternalAccounts
     ) : IRequest<Result<UpdateUserResponse>>;
