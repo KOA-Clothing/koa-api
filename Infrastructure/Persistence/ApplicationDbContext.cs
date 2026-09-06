@@ -20,6 +20,8 @@ namespace Infrastructure.Persistence
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<UserSession> UserSessions { get; set; }
         public DbSet<UserExternalAccount> UserExternalAccounts { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<Design> Designs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
