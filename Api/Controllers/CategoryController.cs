@@ -1,0 +1,38 @@
+﻿using Api.Extensions;
+using Application.Category.Commands.Create;
+using Application.Category.Queries.GetAll;
+using Application.Users.Queries.GetAllAddresses;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Api.Controllers
+{
+    [ApiController]
+    [Route("api/v1/categories")]
+    [Authorize(Roles = "admin")]
+    public class CategoryController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public CategoryController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(CancellationToken ct, [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
+        {
+            var query = new GetAllCategoriesQuery(pageIndex, pageSize);
+            var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync(CreateCategoryCommand command, CancellationToken ct)
+        {
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+    }
+}

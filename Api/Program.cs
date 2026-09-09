@@ -1,5 +1,7 @@
 using Application.Address.Commands.Delete;
 using Application.Address.Commands.Update;
+using Application.Category.Commands.Create;
+using Application.Category.Queries.GetAll;
 using Application.PhoneNumber.Commands.ChangeDefault;
 using Application.PhoneNumber.Commands.Create;
 using Application.PhoneNumber.Commands.Delete;
@@ -35,7 +37,6 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Npgsql;
 using System.Security.Claims;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -90,6 +91,7 @@ builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IAddressRepository, AddressRepository>();
 builder.Services.AddScoped<IPhoneNumberRepository, PhoneNumberRepository>();
 builder.Services.AddScoped<IUserSessionRepository, UserSessionRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 // Add MediatR registration
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateUserCommand).Assembly));
@@ -117,6 +119,10 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Delet
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ChangeDefaultPhoneNumberCommand).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAllPhoneNumbersQuery).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPhoneNumberByIdQuery).Assembly));
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAllCategoriesQuery).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateCategoryCommand).Assembly));
+
 
 // Register Validators
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
@@ -153,7 +159,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: allowNextJsOrigin,
         policy =>
         {
-            policy.WithOrigins("http://localhost:3000", "https://wzr6stp0-44330.asse.devtunnels.ms") 
+            policy.WithOrigins("http://localhost:3000", "https://z1z00z54-44330.asse.devtunnels.ms/") 
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();

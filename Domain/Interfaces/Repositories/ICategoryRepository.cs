@@ -1,0 +1,13 @@
+﻿using Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Domain.Interfaces.Repositories
+{
+    public interface ICategoryRepository
+    {
+        Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, CancellationToken ct = default);
+        Task<Category?> CreateAsyc(Category category, CancellationToken ct = default);
+    }
+}
