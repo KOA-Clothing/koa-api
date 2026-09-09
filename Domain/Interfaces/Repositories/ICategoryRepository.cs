@@ -7,7 +7,7 @@ namespace Domain.Interfaces.Repositories
 {
     public interface ICategoryRepository
     {
-        Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, CancellationToken ct = default);
+        Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default);
         Task<Category?> CreateAsyc(Category category, CancellationToken ct = default);
     }
 }

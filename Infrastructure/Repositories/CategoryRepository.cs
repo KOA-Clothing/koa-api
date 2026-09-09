@@ -24,9 +24,14 @@ namespace Infrastructure.Repositories
             return cat.Entity;
         }
 
-        public async Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, CancellationToken ct = default)
+        public async Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
         {
             var query = _dbContext.Categories.AsQueryable();
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(c => c.Name.Contains(search) || c.Description.Contains(search));
+            }
 
             var totalCount = await query.CountAsync(ct);
 

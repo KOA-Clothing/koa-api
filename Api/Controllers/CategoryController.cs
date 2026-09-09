@@ -21,9 +21,9 @@ namespace Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync(CancellationToken ct, [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, [FromQuery] string search = "", [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
         {
-            var query = new GetAllCategoriesQuery(pageIndex, pageSize);
+            var query = new GetPagedCategoriesQuery(pageIndex, pageSize, search);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

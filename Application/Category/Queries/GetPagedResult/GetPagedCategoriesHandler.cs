@@ -9,12 +9,12 @@ using System.Text;
 
 namespace Application.Category.Queries.GetAll
 {
-    public class GetAllCategoriesHandler : IRequestHandler<GetAllCategoriesQuery, Result<PaginatedData<CategoryDto>>>
+    public class GetPagedCategoriesHandler : IRequestHandler<GetPagedCategoriesQuery, Result<PaginatedData<CategoryDto>>>
     {
         private readonly IUserContext _userContext;
         private readonly ICategoryRepository _categoryRepository;
 
-        public GetAllCategoriesHandler(
+        public GetPagedCategoriesHandler(
             IUserContext userContext,
             ICategoryRepository categoryRepository
             )
@@ -23,7 +23,7 @@ namespace Application.Category.Queries.GetAll
             _categoryRepository = categoryRepository;
         }
 
-        public async Task<Result<PaginatedData<CategoryDto>>> Handle(GetAllCategoriesQuery request, CancellationToken cancellationToken)
+        public async Task<Result<PaginatedData<CategoryDto>>> Handle(GetPagedCategoriesQuery request, CancellationToken ct)
         {
             var clerkUserId = _userContext.GetClerkUserId();
             if(clerkUserId == string.Empty)
@@ -31,7 +31,7 @@ namespace Application.Category.Queries.GetAll
                 return Result<PaginatedData<CategoryDto>>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var (categories, totalCount) = await _categoryRepository.GetPagedAsync(request.PageIndex, request.PageSize, cancellationToken);
+            var (categories, totalCount) = await _categoryRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, ct);
             var categoryList = categories.Select(c => new CategoryDto
             {
                 Id = c.Id,

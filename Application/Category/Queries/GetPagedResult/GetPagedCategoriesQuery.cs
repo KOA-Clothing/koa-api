@@ -9,8 +9,9 @@ using System.Text;
 
 namespace Application.Category.Queries.GetAll
 {
-    public record GetAllCategoriesQuery(
+    public record GetPagedCategoriesQuery(
         int PageIndex, 
-        int PageSize
+        int PageSize,
+        string search
     ) : IRequest<Result<PaginatedData<CategoryDto>>>;
 }
