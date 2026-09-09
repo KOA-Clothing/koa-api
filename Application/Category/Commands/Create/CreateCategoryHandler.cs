@@ -33,8 +33,13 @@ namespace Application.Category.Commands.Create
 
             var category = await _categoryRepository.CreateAsyc(new Domain.Entities.Category
             {
+                Id = Guid.NewGuid(),
                 Name = request.Name,
-                Description = request.Description
+                SizeGuideUrl = request.SizeGuideUrl,
+                Description = request.Description,
+                SortOrder = request.SortOrder,
+                IsActive = false,
+                CreatedAt = DateTimeOffset.UtcNow
             }, ct);
 
             if (category == null)

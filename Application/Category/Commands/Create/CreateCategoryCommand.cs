@@ -10,6 +10,7 @@ namespace Application.Category.Commands.Create
     public record CreateCategoryCommand(
         string Name,
         string? Description,
-        string? SizeGuideUrl
+        string? SizeGuideUrl,
+        int SortOrder
         ) : IRequest<Result<CategoryDto>>;
 }

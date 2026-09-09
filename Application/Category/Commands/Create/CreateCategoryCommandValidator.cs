@@ -17,6 +17,9 @@ namespace Application.Category.Commands.Create
                 .MaximumLength(500).WithMessage("Size guide URL must not exceed 500 characters.")
                 .Must(BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.SizeGuideUrl))
                 .WithMessage("Size guide URL is not in a valid format.");
+
+            RuleFor(x => x.SortOrder)
+                .GreaterThanOrEqualTo(0).WithMessage("Sort order must be greater than or equal to 0.");
         }
 
         private bool BeAValidUrl(string? url)
