@@ -1,5 +1,6 @@
 ﻿using Api.Extensions;
 using Application.Category.Commands.Create;
+using Application.Category.Commands.ToggleActiveStatus;
 using Application.Category.Queries.GetAll;
 using Application.Users.Queries.GetAllAddresses;
 using MediatR;
@@ -31,6 +32,14 @@ namespace Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAsync(CreateCategoryCommand command, CancellationToken ct)
         {
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost("{categoryId:Guid}/toggle-active-status")]
+        public async Task<IActionResult> ToggleActiveStatus([FromRoute] Guid categoryId, CancellationToken ct)
+        {
+            var command = new ToggleCategoryActiveStatusCommand(categoryId);
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

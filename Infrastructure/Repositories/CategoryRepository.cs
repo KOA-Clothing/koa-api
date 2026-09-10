@@ -17,11 +17,16 @@ namespace Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<Category?> CreateAsyc(Category category, CancellationToken ct = default)
+        public async Task<Category?> CreateAsync(Category category, CancellationToken ct = default)
         {
             var cat = await _dbContext.Categories.AddAsync(category, ct);
             await _dbContext.SaveChangesAsync(ct);
             return cat.Entity;
+        }
+
+        public async Task<Category?> GetByIdAsync(Guid categoryId, CancellationToken ct = default)
+        {
+            return await _dbContext.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && c.DeletedAt == null, ct);
         }
 
         public async Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
@@ -42,6 +47,16 @@ namespace Infrastructure.Repositories
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<Category?> UpdateAsync(Category category, CancellationToken ct = default)
+        {
+            category.UpdatedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.Categories.Update(category);
+            await _dbContext.SaveChangesAsync(ct);
+
+            return category;
         }
     }
 }

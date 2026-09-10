@@ -31,7 +31,7 @@ namespace Application.Category.Commands.Create
                 return Result<CategoryDto>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var category = await _categoryRepository.CreateAsyc(new Domain.Entities.Category
+            var category = await _categoryRepository.CreateAsync(new Domain.Entities.Category
             {
                 Id = Guid.NewGuid(),
                 Name = request.Name,
