@@ -22,6 +22,7 @@ namespace Infrastructure.Persistence
         public DbSet<UserExternalAccount> UserExternalAccounts { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Design> Designs { get; set; }
+        public DbSet<Color> Colors { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
