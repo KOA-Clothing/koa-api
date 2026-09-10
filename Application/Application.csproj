@@ -22,7 +22,6 @@
 
   <ItemGroup>
     <Folder Include="Category\Commands\Delete\" />
-    <Folder Include="Category\Commands\Update\" />
   </ItemGroup>
 
 </Project>

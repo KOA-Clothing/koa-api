@@ -9,7 +9,7 @@ using System.Text;
 
 namespace Application.Category.Commands.ToggleActiveStatus
 {
-    public class ToggleCategoryActiveStatusHandler : IRequestHandler<ToggleCategoryActiveStatusCommand, Result<CategoryDto>>
+    public class ToggleCategoryActiveStatusHandler : IRequestHandler<ToggleCategoryActiveStatusCommand, Result<ToggleCategoryActiveStatusResponse>>
     {
         private readonly ICategoryRepository _categoryRepository;
         private readonly IUserContext _userContext;
@@ -23,18 +23,18 @@ namespace Application.Category.Commands.ToggleActiveStatus
             _userContext = userContext;
         }
 
-        public async Task<Result<CategoryDto>> Handle(ToggleCategoryActiveStatusCommand request, CancellationToken ct)
+        public async Task<Result<ToggleCategoryActiveStatusResponse>> Handle(ToggleCategoryActiveStatusCommand request, CancellationToken ct)
         {
             var clerkUserId = _userContext.GetClerkUserId();
             if (clerkUserId == string.Empty)
             {
-                return Result<CategoryDto>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
+                return Result<ToggleCategoryActiveStatusResponse>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
             var current = await _categoryRepository.GetByIdAsync(request.CategoryId, ct);
             if (current == null)
             {
-                return Result<CategoryDto>.Failure($"Category not found.", ErrorCodes.ResourceNotFound);
+                return Result<ToggleCategoryActiveStatusResponse>.Failure("Category not found.", ErrorCodes.ResourceNotFound);
             }
 
             current.IsActive = !current.IsActive;
@@ -43,18 +43,13 @@ namespace Application.Category.Commands.ToggleActiveStatus
             var updated = await _categoryRepository.UpdateAsync(current, ct);
             if (updated == null)
             {
-                return Result<CategoryDto>.Failure("Failed to update category.", ErrorCodes.OperationFailed);
+                return Result<ToggleCategoryActiveStatusResponse>.Failure("Failed to update category.", ErrorCodes.OperationFailed);
             }
 
-            return Result<CategoryDto>.Success(new CategoryDto
+            return Result<ToggleCategoryActiveStatusResponse>.Success(new ToggleCategoryActiveStatusResponse
             {
                 Id = updated.Id,
-                Name = updated.Name,
-                SizeGuideUrl = updated.SizeGuideUrl,
-                Description = updated.Description,
-                SortOrder = updated.SortOrder,
                 IsActive = updated.IsActive,
-                CreatedAt = updated.CreatedAt,
                 UpdatedAt = updated.UpdatedAt
             });
         }

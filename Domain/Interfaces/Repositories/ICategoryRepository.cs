@@ -11,5 +11,6 @@ namespace Domain.Interfaces.Repositories
         Task<Category?> CreateAsync(Category category, CancellationToken ct = default);
         Task<Category?> GetByIdAsync(Guid categoryId, CancellationToken ct = default);
         Task<Category?> UpdateAsync(Category category, CancellationToken ct = default);
+        Task<Category?> DeleteAsync(Category category, CancellationToken ct = default);
     }
 }

@@ -9,5 +9,5 @@ namespace Application.Category.Commands.ToggleActiveStatus
 {
     public record ToggleCategoryActiveStatusCommand(
         Guid CategoryId
-        ) : IRequest<Result<CategoryDto>>;
+        ) : IRequest<Result<ToggleCategoryActiveStatusResponse>>;
 }

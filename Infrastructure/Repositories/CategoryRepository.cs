@@ -55,7 +55,17 @@ namespace Infrastructure.Repositories
 
             _dbContext.Categories.Update(category);
             await _dbContext.SaveChangesAsync(ct);
+            return category;
+        }
 
+        public async Task<Category?> DeleteAsync(Category category, CancellationToken ct = default)
+        {
+            // After implementing Products table
+            // check if any product is active under this category, if yes then refuse to delete
+            category.DeletedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.Categories.Update(category);
+            await _dbContext.SaveChangesAsync(ct);
             return category;
         }
     }
