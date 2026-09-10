@@ -25,6 +25,11 @@ namespace Infrastructure.Repositories
             return col.Entity;
         }
 
+        public async Task<Color?> GetByIdAsync(Guid colorId, CancellationToken ct = default)
+        {
+            return await _dbContext.Colors.FirstOrDefaultAsync(c => c.Id == colorId && c.DeletedAt == null, ct);
+        }
+
         public async Task<(IReadOnlyList<Color> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
         {
             var query = _dbContext.Colors.AsQueryable();
@@ -48,6 +53,14 @@ namespace Infrastructure.Repositories
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<Color?> UpdateAsync(Color color, CancellationToken ct = default)
+        {
+            color.UpdatedAt = DateTimeOffset.UtcNow;
+            _dbContext.Colors.Update(color);
+            await _dbContext.SaveChangesAsync(ct);
+            return color;
         }
     }
 }
