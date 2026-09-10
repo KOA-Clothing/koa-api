@@ -19,6 +19,7 @@ namespace Infrastructure.Repositories
 
         public async Task<Category?> CreateAsync(Category category, CancellationToken ct = default)
         {
+            category.CreatedAt = DateTimeOffset.UtcNow;
             var cat = await _dbContext.Categories.AddAsync(category, ct);
             await _dbContext.SaveChangesAsync(ct);
             return cat.Entity;
@@ -33,9 +34,14 @@ namespace Infrastructure.Repositories
         {
             var query = _dbContext.Categories.AsQueryable();
 
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                query = query.Where(c => c.Name.Contains(search) || c.Description.Contains(search));
+                var searchLower = search.Trim().ToLower();
+
+                query = query.Where(c =>
+                    c.Name.ToLower().Contains(searchLower) ||
+                    (c.Description != null && c.Description.ToLower().Contains(searchLower))
+                );
             }
 
             var totalCount = await query.CountAsync(ct);
