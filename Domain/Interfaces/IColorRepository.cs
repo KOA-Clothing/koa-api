@@ -8,5 +8,6 @@ namespace Domain.Interfaces
     public interface IColorRepository
     {
         Task<(IReadOnlyList<Color> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default);
+        Task<Color?> CreateAsync(Color color, CancellationToken ct = default);
     }
 }

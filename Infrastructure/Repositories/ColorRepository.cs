@@ -17,6 +17,14 @@ namespace Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
+        public async Task<Color?> CreateAsync(Color color, CancellationToken ct = default)
+        {
+            color.CreatedAt = DateTimeOffset.UtcNow;
+            var col = await _dbContext.Colors.AddAsync(color, ct);
+            await _dbContext.SaveChangesAsync(ct);
+            return col.Entity;
+        }
+
         public async Task<(IReadOnlyList<Color> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
         {
             var query = _dbContext.Colors.AsQueryable();

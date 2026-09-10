@@ -1,4 +1,6 @@
 ﻿using Api.Extensions;
+using Application.Category.Commands.Create;
+using Application.Color.Commands.Create;
 using Application.Color.Queries.GetPagedResult;
 using Application.Design.Queries.GetPagedResult;
 using MediatR;
@@ -24,6 +26,13 @@ namespace Api.Controllers
         {
             var query = new GetPagedColorsQuery(pageIndex, pageSize, search);
             var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync(CreateColorCommand command, CancellationToken ct)
+        {
+            var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
     }
