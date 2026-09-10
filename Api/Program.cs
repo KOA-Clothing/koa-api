@@ -13,6 +13,7 @@ using Application.Sessions.Commands.EndSession;
 using Application.Sessions.Commands.PendingSession;
 using Application.Sessions.Commands.RemoveSession;
 using Application.Sessions.Commands.RevokeSession;
+using Application.Storage.Queries.GetUploadUrl;
 using Application.Users.Commands.ChangeDefaultAddress;
 using Application.Users.Commands.CreateAddress;
 using Application.Users.Events.CreateUser;
@@ -36,6 +37,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Npgsql;
+using Supabase;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -74,6 +76,19 @@ builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 
+// Configure Supabase Storage
+var supabaseUrl = builder.Configuration["Supabase:Url"];
+var supabaseKey = builder.Configuration["Supabase:SecretKey"];
+var supabaseOptions = new SupabaseOptions
+{
+    AutoConnectRealtime = false,
+    AutoRefreshToken = false
+};
+var supabaseClient = new Client(supabaseUrl, supabaseKey, supabaseOptions);
+await supabaseClient.InitializeAsync();
+builder.Services.AddSingleton(supabaseClient);
+
+// Configure Clerk Webhook Dispatcher
 builder.Services.AddSingleton<IClerkWebhookDispatcher, ClerkWebhookDispatcher>();
 
 // Add services
@@ -83,6 +98,7 @@ builder.Services.AddSingleton<IClerkWebhookDispatcher, ClerkWebhookDispatcher>()
 builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<IEmailService, AzureEmailService>();
 builder.Services.AddHttpClient<IClerkSyncService, ClerkSyncService>();
+builder.Services.AddScoped<ISupabaseStorageService, SupabaseStorageService>();
 
 // Register Repositories
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
@@ -122,6 +138,8 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPh
 
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPagedCategoriesQuery).Assembly));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateCategoryCommand).Assembly));
+
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetUploadUrlQuery).Assembly));
 
 
 // Register Validators
