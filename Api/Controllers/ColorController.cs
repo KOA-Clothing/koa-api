@@ -1,7 +1,9 @@
 ﻿using Api.Extensions;
 using Application.Category.Commands.Create;
 using Application.Category.Commands.ToggleActiveStatus;
+using Application.Category.Commands.Update;
 using Application.Color.Commands.Create;
+using Application.Color.Commands.Delete;
 using Application.Color.Commands.ToggleActiveStatus;
 using Application.Color.Queries.GetPagedResult;
 using Application.Design.Queries.GetPagedResult;
@@ -42,6 +44,14 @@ namespace Api.Controllers
         public async Task<IActionResult> ToggleActiveStatus([FromRoute] Guid colorId, CancellationToken ct)
         {
             var command = new ToggleColorActiveStatusCommand(colorId);
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpDelete("{categoryId:Guid}")]
+        public async Task<IActionResult> DeleteAsync([FromRoute] Guid categoryId, CancellationToken ct)
+        {
+            var command = new DeleteColorCommand(categoryId);
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

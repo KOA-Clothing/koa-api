@@ -25,6 +25,16 @@ namespace Infrastructure.Repositories
             return col.Entity;
         }
 
+        public async Task<Color?> DeleteAsync(Color color, CancellationToken ct = default)
+        {
+            // After implementing Products table
+            // check if any product is active under this category, if yes then refuse to delete
+            color.DeletedAt = DateTimeOffset.UtcNow;
+            _dbContext.Colors.Update(color);
+            await _dbContext.SaveChangesAsync(ct);
+            return color;
+        }
+
         public async Task<Color?> GetByIdAsync(Guid colorId, CancellationToken ct = default)
         {
             return await _dbContext.Colors.FirstOrDefaultAsync(c => c.Id == colorId && c.DeletedAt == null, ct);

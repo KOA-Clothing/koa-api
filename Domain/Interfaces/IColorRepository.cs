@@ -11,5 +11,6 @@ namespace Domain.Interfaces
         Task<Color?> CreateAsync(Color color, CancellationToken ct = default);
         Task<Color?> GetByIdAsync(Guid colorId, CancellationToken ct = default);
         Task<Color?> UpdateAsync(Color color, CancellationToken ct = default);
+        Task<Color?> DeleteAsync(Color color, CancellationToken ct = default);
     }
 }
