@@ -3,7 +3,6 @@ using Application.Category.Commands.Create;
 using Application.Category.Commands.ToggleActiveStatus;
 using Application.Category.Commands.Update;
 using Application.Category.Queries.GetAll;
-using Application.Users.Queries.GetAllAddresses;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -50,6 +49,14 @@ namespace Api.Controllers
         {
             var command = new DeleteCategoryCommand(categoryId);
             var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPut("{categoryId:Guid}")]
+        public async Task<IActionResult> UpdateAsync([FromRoute] Guid categoryId, UpdateCategoryCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { CategoryId = categoryId }; 
+            var result = await _mediator.Send(commandWithId, ct);
             return result.ToActionResult();
         }
     }
