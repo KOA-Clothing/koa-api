@@ -5,6 +5,7 @@ using Application.Category.Commands.Update;
 using Application.Color.Commands.Create;
 using Application.Color.Commands.Delete;
 using Application.Color.Commands.ToggleActiveStatus;
+using Application.Color.Commands.Update;
 using Application.Color.Queries.GetPagedResult;
 using Application.Design.Queries.GetPagedResult;
 using MediatR;
@@ -48,11 +49,19 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpDelete("{categoryId:Guid}")]
-        public async Task<IActionResult> DeleteAsync([FromRoute] Guid categoryId, CancellationToken ct)
+        [HttpDelete("{colorId:Guid}")]
+        public async Task<IActionResult> DeleteAsync([FromRoute] Guid colorId, CancellationToken ct)
         {
-            var command = new DeleteColorCommand(categoryId);
+            var command = new DeleteColorCommand(colorId);
             var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPut("{colorId:Guid}")]
+        public async Task<IActionResult> UpdateAsync([FromRoute] Guid colorId, UpdateColorCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ColorId = colorId };
+            var result = await _mediator.Send(commandWithId, ct);
             return result.ToActionResult();
         }
     }
