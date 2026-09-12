@@ -53,7 +53,10 @@ namespace Domain.Entities
         public decimal DiscountPercentage { get; set; }
 
         [Column("is_featured")]
-        public bool IsFeatured { get; set; }
+        public bool IsFeatured { get; set; } = false;
+
+        [Column("is_active")]
+        public bool IsActive { get; set; } = false;
 
         [Column("status")]
         public ProductStatus Status { get; set; } = ProductStatus.Draft;

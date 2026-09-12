@@ -1,0 +1,51 @@
+﻿using Domain.Entities;
+using Domain.Interfaces;
+using Infrastructure.Persistence;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Infrastructure.Repositories
+{
+    public class ProductRepository : IProductRepository
+    {
+        private readonly ApplicationDbContext _dbContext;
+        public ProductRepository(
+            ApplicationDbContext dbContext
+            )
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
+        {
+            var query = _dbContext.Products.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var searchLower = search.Trim().ToLower();
+
+                query = query.Where(c =>
+                    c.Name.ToLower().Contains(searchLower) ||
+                    (c.Description != null && c.Description.ToLower().Contains(searchLower)) ||
+                    (c.Material != null && c.Material.ToLower().Contains(searchLower)) ||
+                    (c.MetaTitle != null && c.MetaTitle.ToLower().Contains(searchLower)) ||
+                    (c.MetaDescription != null && c.MetaDescription.ToLower().Contains(searchLower))
+                );
+            }
+
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
+                .Include(c => c.Category)
+                .OrderBy(c => c.Name)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+    }
+}

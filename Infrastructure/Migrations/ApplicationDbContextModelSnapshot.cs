@@ -106,7 +106,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("idx_addresses_user_id");
 
-                    b.ToTable("addresses");
+                    b.ToTable("addresses", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.AuditLog", b =>
@@ -159,7 +159,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("idx_audit_logs_user_id");
 
-                    b.ToTable("audit_logs");
+                    b.ToTable("audit_logs", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Category", b =>
@@ -209,7 +209,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("DeletedAt")
                         .HasDatabaseName("idx_categories_deleted_at");
 
-                    b.ToTable("categories");
+                    b.ToTable("categories", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Color", b =>
@@ -261,7 +261,7 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("idx_colors_name_unique")
                         .HasFilter("deleted_at IS NULL");
 
-                    b.ToTable("colors");
+                    b.ToTable("colors", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Design", b =>
@@ -302,7 +302,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("DeletedAt")
                         .HasDatabaseName("idx_designs_deleted_at");
 
-                    b.ToTable("designs");
+                    b.ToTable("designs", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Inventory", b =>
@@ -346,7 +346,7 @@ namespace Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_inventory_variant_id");
 
-                    b.ToTable("inventory");
+                    b.ToTable("inventory", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.PhoneNumber", b =>
@@ -413,7 +413,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("idx_phone_numbers_user_id");
 
-                    b.ToTable("phone_numbers");
+                    b.ToTable("phone_numbers", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Product", b =>
@@ -458,6 +458,10 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Gender")
                         .HasColumnType("integer")
                         .HasColumnName("gender");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
 
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("boolean")
@@ -505,7 +509,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("products");
+                    b.ToTable("products", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.ProductImage", b =>
@@ -562,7 +566,7 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("ux_product_images_primary_per_color")
                         .HasFilter("\"is_primary\" = true");
 
-                    b.ToTable("product_images");
+                    b.ToTable("product_images", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.ProductVariant", b =>
@@ -618,7 +622,7 @@ namespace Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_product_variants_product_color_size");
 
-                    b.ToTable("product_variants");
+                    b.ToTable("product_variants", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Role", b =>
@@ -665,7 +669,7 @@ namespace Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("deleted_at IS NULL");
 
-                    b.ToTable("roles");
+                    b.ToTable("roles", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>
@@ -740,7 +744,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("RoleId")
                         .HasDatabaseName("idx_users_role_id");
 
-                    b.ToTable("users");
+                    b.ToTable("users", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.UserExternalAccount", b =>
