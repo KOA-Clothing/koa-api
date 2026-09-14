@@ -1,5 +1,6 @@
 ﻿using Domain.Behaviors;
 using Domain.Interfaces;
+using Domain.Interfaces.Repositories;
 using Domain.Models;
 using Infrastructure.Services;
 using MediatR;

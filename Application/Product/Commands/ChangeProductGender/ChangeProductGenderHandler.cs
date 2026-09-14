@@ -2,6 +2,7 @@
 using Domain.Behaviors;
 using Domain.Enums;
 using Domain.Interfaces;
+using Domain.Interfaces.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;

@@ -1,5 +1,5 @@
 ﻿using Domain.Entities;
-using Domain.Interfaces;
+using Domain.Interfaces.Repositories;
 using Infrastructure.Persistence;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +17,17 @@ namespace Infrastructure.Repositories
             )
         {
             _dbContext = dbContext;
+        }
+
+        public async Task<Product?> DeleteAsync(Product product, CancellationToken ct = default)
+        {
+            // After implementing Products table
+            // check if any product is active under this category, if yes then refuse to delete
+            product.DeletedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.Products.Update(product);
+            await _dbContext.SaveChangesAsync(ct);
+            return product;
         }
 
         public async Task<Product?> GetByIdAsync(Guid id, CancellationToken ct = default)

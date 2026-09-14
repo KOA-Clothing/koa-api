@@ -1,9 +1,11 @@
 ﻿using Api.Extensions;
 using Application.Category.Commands.ToggleActiveStatus;
+using Application.Category.Commands.Update;
 using Application.Design.Queries.GetPagedResult;
 using Application.Product.Commands.ChangeProductAgeGroup;
 using Application.Product.Commands.ChangeProductGender;
 using Application.Product.Commands.ChangeProductStatus;
+using Application.Product.Commands.Delete;
 using Application.Product.Commands.ToggleActiveStatus;
 using Application.Product.Commands.ToggleFeaturedstatus;
 using Application.Product.Queries.GetPagedResult;
@@ -71,6 +73,14 @@ namespace Api.Controllers
         {
             var commandWithId = command with { ProductId = productId };
             var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpDelete("{productId:Guid}")]
+        public async Task<IActionResult> DeleteAsync([FromRoute] Guid productId, CancellationToken ct)
+        {
+            var command = new DeleteProductCommand(productId);
+            var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
     }

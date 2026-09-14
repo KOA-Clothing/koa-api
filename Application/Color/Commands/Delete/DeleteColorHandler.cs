@@ -1,6 +1,7 @@
 ﻿using Application.Design.Commands.Delete;
 using Domain.Behaviors;
 using Domain.Interfaces;
+using Domain.Interfaces.Repositories;
 using Infrastructure.Repositories;
 using MediatR;
 using System;
