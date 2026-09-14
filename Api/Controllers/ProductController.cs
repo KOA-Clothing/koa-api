@@ -1,9 +1,13 @@
 ﻿using Api.Extensions;
 using Application.Category.Commands.ToggleActiveStatus;
 using Application.Design.Queries.GetPagedResult;
+using Application.Product.Commands.ChangeProductAgeGroup;
+using Application.Product.Commands.ChangeProductGender;
+using Application.Product.Commands.ChangeProductStatus;
 using Application.Product.Commands.ToggleActiveStatus;
 using Application.Product.Commands.ToggleFeaturedstatus;
 using Application.Product.Queries.GetPagedResult;
+using Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -43,6 +47,30 @@ namespace Api.Controllers
         {
             var command = new ToggleProductFeaturedStatusCommand(productId);
             var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost("{productId:Guid}/change-gender")]
+        public async Task<IActionResult> ChangeProductGender([FromRoute] Guid productId, [FromBody] ChangeProductGenderCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost("{productId:Guid}/change-age-group")]
+        public async Task<IActionResult> ChangeProductAgeGroup([FromRoute] Guid productId, [FromBody] ChangeProductAgeGroupCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost("{productId:Guid}/change-product-status")]
+        public async Task<IActionResult> ChangeProductStatus([FromRoute] Guid productId, [FromBody] ChangeProductStatusCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(commandWithId, ct);
             return result.ToActionResult();
         }
     }
