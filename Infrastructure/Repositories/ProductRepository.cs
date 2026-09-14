@@ -19,6 +19,11 @@ namespace Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
+        public async Task<Product?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        {
+            return await _dbContext.Products.FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt == null, ct);
+        }
+
         public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
         {
             var query = _dbContext.Products.AsQueryable();
@@ -30,7 +35,6 @@ namespace Infrastructure.Repositories
                 query = query.Where(c =>
                     c.Name.ToLower().Contains(searchLower) ||
                     (c.Description != null && c.Description.ToLower().Contains(searchLower)) ||
-                    (c.Material != null && c.Material.ToLower().Contains(searchLower)) ||
                     (c.MetaTitle != null && c.MetaTitle.ToLower().Contains(searchLower)) ||
                     (c.MetaDescription != null && c.MetaDescription.ToLower().Contains(searchLower))
                 );
@@ -46,6 +50,15 @@ namespace Infrastructure.Repositories
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<Product?> UpdateAsync(Product product, CancellationToken ct = default)
+        {
+            product.UpdatedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.Products.Update(product);
+            await _dbContext.SaveChangesAsync(ct);
+            return product;
         }
     }
 }

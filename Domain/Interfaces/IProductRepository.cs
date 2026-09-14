@@ -8,5 +8,7 @@ namespace Domain.Interfaces
     public interface IProductRepository
     {
         Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default);
+        Task<Product?> GetByIdAsync(Guid id, CancellationToken ct = default);
+        Task<Product?> UpdateAsync(Product product, CancellationToken ct = default);
     }
 }
