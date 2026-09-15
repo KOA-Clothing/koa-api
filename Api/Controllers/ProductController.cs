@@ -1,4 +1,5 @@
 ﻿using Api.Extensions;
+using Application.Category.Commands.Create;
 using Application.Category.Commands.ToggleActiveStatus;
 using Application.Category.Commands.Update;
 using Application.Design.Queries.GetPagedResult;
@@ -8,6 +9,7 @@ using Application.Product.Commands.ChangeProductStatus;
 using Application.Product.Commands.Delete;
 using Application.Product.Commands.ToggleActiveStatus;
 using Application.Product.Commands.ToggleFeaturedstatus;
+using Application.Product.Commands.Update;
 using Application.Product.Queries.GetPagedResult;
 using Domain.Entities;
 using MediatR;
@@ -36,7 +38,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("{productId:Guid}/toggle-active-status")]
+        [HttpPatch("{productId:Guid}/toggle-active-status")]
         public async Task<IActionResult> ToggleActiveStatus([FromRoute] Guid productId, CancellationToken ct)
         {
             var command = new ToggleProductActiveStatusCommand(productId);
@@ -44,7 +46,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("{productId:Guid}/toggle-featured-status")]
+        [HttpPatch("{productId:Guid}/toggle-featured-status")]
         public async Task<IActionResult> ToggleFeaturedStatus([FromRoute] Guid productId, CancellationToken ct)
         {
             var command = new ToggleProductFeaturedStatusCommand(productId);
@@ -52,7 +54,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("{productId:Guid}/change-gender")]
+        [HttpPatch("{productId:Guid}/change-gender")]
         public async Task<IActionResult> ChangeProductGender([FromRoute] Guid productId, [FromBody] ChangeProductGenderCommand command, CancellationToken ct)
         {
             var commandWithId = command with { ProductId = productId };
@@ -60,7 +62,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("{productId:Guid}/change-age-group")]
+        [HttpPatch("{productId:Guid}/change-age-group")]
         public async Task<IActionResult> ChangeProductAgeGroup([FromRoute] Guid productId, [FromBody] ChangeProductAgeGroupCommand command, CancellationToken ct)
         {
             var commandWithId = command with { ProductId = productId };
@@ -68,7 +70,7 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPost("{productId:Guid}/change-product-status")]
+        [HttpPatch("{productId:Guid}/change-product-status")]
         public async Task<IActionResult> ChangeProductStatus([FromRoute] Guid productId, [FromBody] ChangeProductStatusCommand command, CancellationToken ct)
         {
             var commandWithId = command with { ProductId = productId };
@@ -80,6 +82,21 @@ namespace Api.Controllers
         public async Task<IActionResult> DeleteAsync([FromRoute] Guid productId, CancellationToken ct)
         {
             var command = new DeleteProductCommand(productId);
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPatch("{productId:Guid}")]
+        public async Task<IActionResult> UpdateAsync([FromRoute] Guid productId, UpdateProductCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync(CreateProductCommand command, CancellationToken ct)
+        {
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

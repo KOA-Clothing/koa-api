@@ -19,6 +19,17 @@ namespace Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
+        public async Task<Product?> CreateAsync(Product product, CancellationToken ct = default)
+        {
+            product.CreatedAt = DateTimeOffset.UtcNow;
+
+            var prod = await _dbContext.Products.AddAsync(product, ct);
+            await _dbContext.SaveChangesAsync(ct);
+            await prod.Reference(p => p.Category).LoadAsync(ct);
+
+            return prod.Entity;
+        }
+
         public async Task<Product?> DeleteAsync(Product product, CancellationToken ct = default)
         {
             // After implementing Products table
@@ -69,6 +80,11 @@ namespace Infrastructure.Repositories
 
             _dbContext.Products.Update(product);
             await _dbContext.SaveChangesAsync(ct);
+
+            await _dbContext.Entry(product)
+                .Reference(p => p.Category)
+                .LoadAsync(ct);
+
             return product;
         }
     }
