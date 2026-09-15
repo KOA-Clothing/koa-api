@@ -1,6 +1,7 @@
 ﻿using Application.Category.Commands.Update;
 using Application.Product.Commands.ChangeProductGender;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Infrastructure.Repositories;
@@ -9,6 +10,7 @@ using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Product.Commands.Delete
 {
@@ -17,16 +19,19 @@ namespace Application.Product.Commands.Delete
         private readonly IUserContext _userContext;
         private readonly IProductRepository _productRepository;
         private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public DeleteProductHandler(
             IUserContext userContext,
             IProductRepository productRepository,
-            ISupabaseStorageService supabaseStorageService
+            ISupabaseStorageService supabaseStorageService,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _productRepository = productRepository;
             _supabaseStorageService = supabaseStorageService;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<DeleteProductResponse>> Handle(DeleteProductCommand request, CancellationToken ct)
@@ -56,6 +61,28 @@ namespace Application.Product.Commands.Delete
             {
                 await _supabaseStorageService.DeleteImageAsync(deleted.SizeGuide, ct);
             }
+
+            // Audit Logs
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = deleted.Name,
+                Description = deleted.Description,
+                CostPrice = deleted.CostPrice,
+                SellingPrice = deleted.SellingPrice,
+                CategoryId = deleted.CategoryId
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.ProductDeleted,
+                EntityId = deleted.Id,
+                Values = auditLogValues,
+                Description = $"Product {deleted.Id} deleted.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<DeleteProductResponse>.Success(new DeleteProductResponse
             {

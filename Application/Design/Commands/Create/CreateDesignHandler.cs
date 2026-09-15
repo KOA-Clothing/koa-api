@@ -3,10 +3,13 @@ using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Application.Design.Commands.Create
 {
@@ -14,13 +17,16 @@ namespace Application.Design.Commands.Create
     {
         private readonly IUserContext _userContext;
         private readonly IDesignRepository _designRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
         public CreateDesignHandler(
             IUserContext userContext,
-            IDesignRepository designRepository
+            IDesignRepository designRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _designRepository = designRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<DesignDto>> Handle(CreateDesignCommand request, CancellationToken ct)
@@ -44,6 +50,24 @@ namespace Application.Design.Commands.Create
             {
                 return Result<DesignDto>.Failure("Failed to create design", ErrorCodes.OperationFailed);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = design.Name,
+                Description = design.Description,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.DesignCreated,
+                EntityId = design.Id,
+                Values = auditLogValues,
+                Description = $"Design {design.Id} created.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<DesignDto>.Success(new DesignDto
             {

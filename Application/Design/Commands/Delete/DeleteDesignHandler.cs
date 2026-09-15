@@ -1,12 +1,15 @@
 ﻿using Application.Category.Commands.Update;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using Infrastructure.Services;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Design.Commands.Delete
 {
@@ -14,14 +17,17 @@ namespace Application.Design.Commands.Delete
     {
         private readonly IUserContext _userContext;
         private readonly IDesignRepository _designRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public DeleteDesignHandler(
             IUserContext userContext,
-            IDesignRepository designRepository
+            IDesignRepository designRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _designRepository = designRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<DeleteDesignResponse>> Handle(DeleteDesignCommand request, CancellationToken ct)
@@ -46,6 +52,24 @@ namespace Application.Design.Commands.Delete
             {
                 return Result<DeleteDesignResponse>.Failure("Failed to delete design.", ErrorCodes.OperationFailed);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = deleted.Name,
+                Description = deleted.Description,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.DesignDeleted,
+                EntityId = deleted.Id,
+                Values = auditLogValues,
+                Description = $"Design {deleted.Id} deleted.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<DeleteDesignResponse>.Success(new DeleteDesignResponse
             {

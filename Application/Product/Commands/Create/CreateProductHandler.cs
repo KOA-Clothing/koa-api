@@ -1,12 +1,15 @@
 ﻿using Application.Product.Commands.Delete;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Application.Product.Commands.Create
@@ -16,16 +19,19 @@ namespace Application.Product.Commands.Create
         private readonly IUserContext _userContext;
         private readonly IProductRepository _productRepository;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public CreateProductHandler(
             IUserContext userContext,
             IProductRepository productRepository,
-            ICategoryRepository categoryRepository
+            ICategoryRepository categoryRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _productRepository = productRepository;
             _categoryRepository = categoryRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ProductDto>> Handle(CreateProductCommand request, CancellationToken ct)
@@ -69,6 +75,28 @@ namespace Application.Product.Commands.Create
             {
                 return Result<ProductDto>.Failure("Failed to create product.", ErrorCodes.OperationFailed);
             }
+
+            // Audit Logs
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = product.Name,
+                Description = product.Description,
+                CostPrice = product.CostPrice,
+                SellingPrice = product.SellingPrice,
+                CategoryId = product.CategoryId
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.ProductCreated,
+                EntityId = product.Id,
+                Values = auditLogValues,
+                Description = $"Product {product.Id} created.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ProductDto>.Success(new ProductDto
             {

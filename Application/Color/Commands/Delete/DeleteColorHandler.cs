@@ -1,5 +1,6 @@
 ﻿using Application.Design.Commands.Delete;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Infrastructure.Repositories;
@@ -7,6 +8,7 @@ using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Color.Commands.Delete
 {
@@ -15,15 +17,18 @@ namespace Application.Color.Commands.Delete
         private readonly IColorRepository _colorRepository;
         private readonly IUserContext _userContext;
         private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IAuditLogRepository _auditLogRepository;
         public DeleteColorHandler(
             IColorRepository colorRepository,
             IUserContext userContext,
-            ISupabaseStorageService supabaseStorageService
+            ISupabaseStorageService supabaseStorageService,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _colorRepository = colorRepository;
             _supabaseStorageService = supabaseStorageService;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<DeleteColorResponse>> Handle(DeleteColorCommand request, CancellationToken ct)
@@ -53,6 +58,24 @@ namespace Application.Color.Commands.Delete
             {
                 await _supabaseStorageService.DeleteImageAsync(deleted.SwatchImageUrl, ct);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = deleted.Name,
+                HexCode = deleted.HexCode
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.ColorDeleted,
+                EntityId = deleted.Id,
+                Values = auditLogValues,
+                Description = $"Color {deleted.Id} deleted.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<DeleteColorResponse>.Success(new DeleteColorResponse
             {

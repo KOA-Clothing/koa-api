@@ -1,12 +1,15 @@
 ﻿using Application.Product.Commands.ToggleActiveStatus;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Product.Commands.ChangeProductGender
 {
@@ -14,14 +17,17 @@ namespace Application.Product.Commands.ChangeProductGender
     {
         private readonly IProductRepository _productRepository;
         private readonly IUserContext _userContext;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public ChangeProductGenderHandler(
             IProductRepository productRepository,
-            IUserContext userContext
+            IUserContext userContext,
+            IAuditLogRepository auditLogRepository
             )
         {
             _productRepository = productRepository;
             _userContext = userContext;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ChangeProductGenderResponse>> Handle(ChangeProductGenderCommand request, CancellationToken ct)
@@ -51,6 +57,28 @@ namespace Application.Product.Commands.ChangeProductGender
             {
                 return Result<ChangeProductGenderResponse>.Failure("Failed to update product.", ErrorCodes.OperationFailed);
             }
+
+            // Audit Logs
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = updated.Name,
+                Description = updated.Description,
+                CostPrice = updated.CostPrice,
+                SellingPrice = updated.SellingPrice,
+                CategoryId = updated.CategoryId
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.ProductGenderChanged,
+                EntityId = updated.Id,
+                Values = auditLogValues,
+                Description = $"Product {updated.Id} gender changed.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ChangeProductGenderResponse>.Success(new ChangeProductGenderResponse
             {

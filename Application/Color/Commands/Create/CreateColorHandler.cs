@@ -1,4 +1,5 @@
 ﻿using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
@@ -7,6 +8,7 @@ using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Color.Commands.Create
 {
@@ -14,13 +16,17 @@ namespace Application.Color.Commands.Create
     {
         private readonly IUserContext _userContext;
         private readonly IColorRepository _colorRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
+
         public CreateColorHandler(
             IUserContext userContext,
-            IColorRepository colorRepository
+            IColorRepository colorRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _colorRepository = colorRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ColorDto>> Handle(CreateColorCommand request, CancellationToken ct)
@@ -45,6 +51,24 @@ namespace Application.Color.Commands.Create
             {
                 return Result<ColorDto>.Failure("Failed to create color", ErrorCodes.OperationFailed);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = color.Name,
+                HexCode = color.HexCode,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.NewColorCreated,
+                EntityId = color.Id,
+                Values = auditLogValues,
+                Description = $"New color {color.Id} creted.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ColorDto>.Success(new ColorDto
             {

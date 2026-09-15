@@ -1,11 +1,14 @@
 ﻿using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Category.Commands.Update
 {
@@ -14,16 +17,19 @@ namespace Application.Category.Commands.Update
         private readonly ICategoryRepository _categoryRepository;
         private readonly IUserContext _userContext;
         private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public DeleteCategoryHandler(
             ICategoryRepository categoryRepository,
             IUserContext userContext,  
-            ISupabaseStorageService supabaseStorageService
+            ISupabaseStorageService supabaseStorageService,
+            IAuditLogRepository auditLogRepository
             )
         {
             _categoryRepository = categoryRepository;
             _userContext = userContext;
             _supabaseStorageService = supabaseStorageService;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<DeleteCategoryResponse>> Handle(DeleteCategoryCommand request, CancellationToken ct)
@@ -54,6 +60,24 @@ namespace Application.Category.Commands.Update
             {
                 await _supabaseStorageService.DeleteImageAsync(deleted.SizeGuideUrl, ct);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = deleted.Name,
+                Description = deleted.Description,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.CategoryDeleted,
+                EntityId = deleted.Id,
+                Values = auditLogValues,
+                Description = $"Category {deleted.Id} deleted.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<DeleteCategoryResponse>.Success(new DeleteCategoryResponse
             {

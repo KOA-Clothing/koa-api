@@ -13,9 +13,11 @@ namespace Domain.Entities
         [Column("id")]
         public Guid Id { get; set; } = Guid.NewGuid();
 
-        [Required]
         [Column("user_id")]
-        public Guid UserId { get; set; }
+        public Guid? UserId { get; set; }
+
+        [Column("clerk_user_id")]
+        public string? ClerkUserId { get; set; }
 
         [Required]
         [StringLength(100)]

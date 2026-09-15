@@ -1,11 +1,14 @@
 ﻿using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Product.Commands.ChangeProductStatus
 {
@@ -13,14 +16,17 @@ namespace Application.Product.Commands.ChangeProductStatus
     {
         private readonly IProductRepository _productRepository;
         private readonly IUserContext _userContext;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public ChangeProductStatusHandler(
             IProductRepository productRepository,
-            IUserContext userContext
+            IUserContext userContext,
+            IAuditLogRepository auditLogRepository
             )
         {
             _productRepository = productRepository;
             _userContext = userContext;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ChangeProductStatusResponse>> Handle(ChangeProductStatusCommand request, CancellationToken ct)
@@ -50,6 +56,28 @@ namespace Application.Product.Commands.ChangeProductStatus
             {
                 return Result<ChangeProductStatusResponse>.Failure("Failed to update product.", ErrorCodes.OperationFailed);
             }
+
+            // Audit Logs
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = updated.Name,
+                Description = updated.Description,
+                CostPrice = updated.CostPrice,
+                SellingPrice = updated.SellingPrice,
+                CategoryId = updated.CategoryId
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.ProductStatusChanged,
+                EntityId = updated.Id,
+                Values = auditLogValues,
+                Description = $"Product {updated.Id} status changed.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ChangeProductStatusResponse>.Success(new ChangeProductStatusResponse
             {

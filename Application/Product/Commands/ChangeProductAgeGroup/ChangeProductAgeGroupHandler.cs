@@ -1,12 +1,15 @@
 ﻿using Application.Product.Commands.ChangeProductGender;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Product.Commands.ChangeProductAgeGroup
 {
@@ -14,13 +17,16 @@ namespace Application.Product.Commands.ChangeProductAgeGroup
     {
         private readonly IUserContext _userContext;
         private readonly IProductRepository _productRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
         public ChangeProductAgeGroupHandler(
             IUserContext userContext,
-            IProductRepository productRepository
+            IProductRepository productRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _productRepository = productRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ChangeProductAgeGroupResponse>> Handle(ChangeProductAgeGroupCommand request, CancellationToken ct)
@@ -50,6 +56,28 @@ namespace Application.Product.Commands.ChangeProductAgeGroup
             {
                 return Result<ChangeProductAgeGroupResponse>.Failure("Failed to update product.", ErrorCodes.OperationFailed);
             }
+
+            // Audit Logs
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = updated.Name,
+                Description = updated.Description,
+                CostPrice = updated.CostPrice,
+                SellingPrice = updated.SellingPrice,
+                CategoryId = updated.CategoryId
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.ProductAgeGroupChanged,
+                EntityId = updated.Id,
+                Values = auditLogValues,
+                Description = $"Product {updated.Id} age group changed.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ChangeProductAgeGroupResponse>.Success(new ChangeProductAgeGroupResponse
             {

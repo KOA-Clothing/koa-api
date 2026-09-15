@@ -1,4 +1,5 @@
 ﻿using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
@@ -6,6 +7,7 @@ using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Category.Commands.ToggleActiveStatus
 {
@@ -13,14 +15,17 @@ namespace Application.Category.Commands.ToggleActiveStatus
     {
         private readonly ICategoryRepository _categoryRepository;
         private readonly IUserContext _userContext;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public ToggleCategoryActiveStatusHandler(
             ICategoryRepository categoryRepository,
-            IUserContext userContext
+            IUserContext userContext,
+            IAuditLogRepository auditLogRepository
             )
         {
             _categoryRepository = categoryRepository;
             _userContext = userContext;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ToggleCategoryActiveStatusResponse>> Handle(ToggleCategoryActiveStatusCommand request, CancellationToken ct)
@@ -45,6 +50,24 @@ namespace Application.Category.Commands.ToggleActiveStatus
             {
                 return Result<ToggleCategoryActiveStatusResponse>.Failure("Failed to update category.", ErrorCodes.OperationFailed);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = updated.Name,
+                Description = updated.Description,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.CategoryActiveStatusToggled,
+                EntityId = updated.Id,
+                Values = auditLogValues,
+                Description = $"Category {updated.Id} active status toggled.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ToggleCategoryActiveStatusResponse>.Success(new ToggleCategoryActiveStatusResponse
             {

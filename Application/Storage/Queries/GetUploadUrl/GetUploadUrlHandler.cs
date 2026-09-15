@@ -1,11 +1,16 @@
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
+using Domain.Interfaces.Repositories;
 using Domain.Models.Storage;
+using Infrastructure.Services;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Application.Storage.Queries.GetUploadUrl
 {
@@ -14,13 +19,20 @@ namespace Application.Storage.Queries.GetUploadUrl
         private const string BucketName = "koa-images";
         private readonly ISupabaseStorageService _storageService;
         private readonly IConfiguration _configuration;
+        private readonly IAuditLogRepository _auditLogRepository;
+        private readonly IUserContext _userContext;
 
         public GetUploadUrlHandler(
             ISupabaseStorageService storageService, 
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IAuditLogRepository auditLogRepository,
+            IUserContext userContext
+            )
         {
             _storageService = storageService;
             _configuration = configuration;
+            _auditLogRepository = auditLogRepository;
+            _userContext = userContext;
         }
 
         public async Task<Result<GenerateUploadUrlResponse>> Handle(GetUploadUrlQuery request, CancellationToken ct)
@@ -48,6 +60,25 @@ namespace Application.Storage.Queries.GetUploadUrl
 
             // 4. Pre-compute the public URL so the frontend doesn't have to guess it
             var publicUrl = _storageService.GetPublicUrl(BucketName, filePath);
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                BucketName = bucketName, 
+                FileName = request.FileName,
+                UploadUrl = uploadUrl,
+                PublicUrl = publicUrl,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = _userContext.GetClerkUserId(),
+                Action = AuditLogActions.UploadUrlIssued,
+                Values = auditLogValues,
+                Description = $"Upload url is issued.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<GenerateUploadUrlResponse>.Success(new GenerateUploadUrlResponse
             {

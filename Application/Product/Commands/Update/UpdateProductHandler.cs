@@ -1,12 +1,15 @@
 ﻿using Application.Product.Commands.Delete;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Product.Commands.Update
 {
@@ -14,14 +17,17 @@ namespace Application.Product.Commands.Update
     {
         private readonly IUserContext _userContext;
         private readonly IProductRepository _productRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public UpdateProductHandler(
             IUserContext userContext,
-            IProductRepository productRepository
+            IProductRepository productRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _productRepository = productRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ProductDto>> Handle(UpdateProductCommand request, CancellationToken ct)
@@ -55,6 +61,28 @@ namespace Application.Product.Commands.Update
             {
                 return Result<ProductDto>.Failure("Product update failed.", ErrorCodes.OperationFailed);
             }
+
+            // Audit Logs
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = updated.Name,
+                Description = updated.Description,
+                CostPrice = updated.CostPrice,
+                SellingPrice = updated.SellingPrice,
+                CategoryId = updated.CategoryId
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                Id = Guid.NewGuid(),
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.ProductUpdated,
+                EntityId = updated.Id,
+                Values = auditLogValues,
+                Description = $"Product {updated.Id} updated.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ProductDto>.Success(new ProductDto
             {

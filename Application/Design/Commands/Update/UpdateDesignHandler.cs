@@ -1,12 +1,15 @@
 ﻿using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
+using Infrastructure.Repositories;
 using Infrastructure.Services;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Design.Commands.Update
 {
@@ -14,13 +17,16 @@ namespace Application.Design.Commands.Update
     {
         private readonly IUserContext _userContext;
         private readonly IDesignRepository _designRepository;
+        private readonly IAuditLogRepository _auditLogRepository;
         public UpdateDesignHandler(
             IUserContext userContext,
-            IDesignRepository designRepository
+            IDesignRepository designRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _designRepository = designRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<DesignDto>> Handle(UpdateDesignCommand request, CancellationToken ct)
@@ -46,6 +52,24 @@ namespace Application.Design.Commands.Update
             {
                 return Result<DesignDto>.Failure("Failed to update design.", ErrorCodes.OperationFailed);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = updated.Name,
+                Description = updated.Description,
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.DesignUpdated,
+                EntityId = updated.Id,
+                Values = auditLogValues,
+                Description = $"Design {updated.Id} updated.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<DesignDto>.Success(new DesignDto
             {

@@ -1,11 +1,14 @@
 ﻿using Application.Category.Commands.ToggleActiveStatus;
 using Domain.Behaviors;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Infrastructure.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Application.Design.Commands.ToggleActiveStatus
 {
@@ -13,14 +16,17 @@ namespace Application.Design.Commands.ToggleActiveStatus
     {
         private readonly IDesignRepository _designRepository;
         private readonly IUserContext _userContext;
+        private readonly IAuditLogRepository _auditLogRepository;
 
         public ToggleDesignActiveStatusHandler(
             IUserContext userContext,
-            IDesignRepository designRepository
+            IDesignRepository designRepository,
+            IAuditLogRepository auditLogRepository
             )
         {
             _userContext = userContext;
             _designRepository = designRepository;
+            _auditLogRepository = auditLogRepository;
         }
 
         public async Task<Result<ToggleDesignActiveStatusResponse>> Handle(ToggleDesignActiveStatusCommand request, CancellationToken ct)
@@ -45,6 +51,25 @@ namespace Application.Design.Commands.ToggleActiveStatus
             {
                 return Result<ToggleDesignActiveStatusResponse>.Failure("Failed to update category.", ErrorCodes.OperationFailed);
             }
+
+            // Add a log
+            var auditLogValues = JsonSerializer.Serialize(new
+            {
+                Name = updated.Name,
+                Description = updated.Description,
+                ActiveStatus = updated.IsActive ? "active" : "inactive"
+            });
+
+            await _auditLogRepository.AddAsync(new AuditLog
+            {
+                ClerkUserId = clerkUserId,
+                Action = AuditLogActions.DesignActiveStatusToggled,
+                EntityId = updated.Id,
+                Values = auditLogValues,
+                Description = $"Design {updated.Id} updated.",
+                IpAddress = _userContext.GetClientIp(),
+                CreatedAt = DateTimeOffset.UtcNow,
+            }, ct);
 
             return Result<ToggleDesignActiveStatusResponse>.Success(new ToggleDesignActiveStatusResponse
             {
