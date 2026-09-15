@@ -1,5 +1,6 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Models;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -73,6 +74,13 @@ namespace Infrastructure.Repositories
             _dbContext.Categories.Update(category);
             await _dbContext.SaveChangesAsync(ct);
             return category;
+        }
+
+        public async Task<List<Category>> GetAllActive(CancellationToken ct = default)
+        {
+            return await _dbContext.Categories
+                .Where(c => c.DeletedAt == null && c.IsActive)
+                .ToListAsync(ct);
         }
     }
 }

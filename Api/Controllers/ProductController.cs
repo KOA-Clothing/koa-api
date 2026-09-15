@@ -6,6 +6,7 @@ using Application.Design.Queries.GetPagedResult;
 using Application.Product.Commands.ChangeProductAgeGroup;
 using Application.Product.Commands.ChangeProductGender;
 using Application.Product.Commands.ChangeProductStatus;
+using Application.Product.Commands.Create;
 using Application.Product.Commands.Delete;
 using Application.Product.Commands.ToggleActiveStatus;
 using Application.Product.Commands.ToggleFeaturedstatus;

@@ -3,6 +3,7 @@ using Application.Category.Commands.Create;
 using Application.Category.Commands.ToggleActiveStatus;
 using Application.Category.Commands.Update;
 using Application.Category.Queries.GetAll;
+using Application.Category.Queries.GetAllActive;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -57,6 +58,14 @@ namespace Api.Controllers
         {
             var commandWithId = command with { CategoryId = categoryId }; 
             var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpGet("all-active")]
+        public async Task<IActionResult> GetAllActiveAsync(CancellationToken ct)
+        {
+            var query = new GetAllActiveCommand();
+            var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }
     }
