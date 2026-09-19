@@ -516,6 +516,43 @@ namespace Infrastructure.Migrations
                     b.ToTable("products");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ProductDesign", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("DesignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("design_id");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeletedAt")
+                        .HasDatabaseName("idx_product_designs_deleted_at");
+
+                    b.HasIndex("DesignId");
+
+                    b.HasIndex("ProductId", "DesignId")
+                        .IsUnique()
+                        .HasDatabaseName("idx_product_designs_product_id_design_id");
+
+                    b.ToTable("product_designs");
+                });
+
             modelBuilder.Entity("Domain.Entities.ProductImage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -949,6 +986,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ProductDesign", b =>
+                {
+                    b.HasOne("Domain.Entities.Design", "Design")
+                        .WithMany("ProductDesigns")
+                        .HasForeignKey("DesignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Product", "Product")
+                        .WithMany("ProductDesigns")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Design");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Domain.Entities.ProductImage", b =>
                 {
                     b.HasOne("Domain.Entities.Color", "Color")
@@ -1031,8 +1087,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("Variants");
                 });
 
+            modelBuilder.Entity("Domain.Entities.Design", b =>
+                {
+                    b.Navigation("ProductDesigns");
+                });
+
             modelBuilder.Entity("Domain.Entities.Product", b =>
                 {
+                    b.Navigation("ProductDesigns");
+
                     b.Navigation("ProductImages");
 
                     b.Navigation("Variants");

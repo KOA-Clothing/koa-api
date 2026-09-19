@@ -32,5 +32,7 @@ namespace Domain.Entities
 
         [Column("deleted_at")]
         public DateTimeOffset? DeletedAt { get; set; }
+
+        public ICollection<ProductDesign> ProductDesigns { get; set; } = new List<ProductDesign>();
     }
 }

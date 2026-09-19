@@ -82,6 +82,7 @@ namespace Domain.Entities
         [ForeignKey(nameof(CategoryId))]
         public Category Category { get; set; } = null!;
         public ICollection<ProductVariant> Variants { get; set; } = new List<ProductVariant>();
+        public ICollection<ProductDesign> ProductDesigns { get; set; } = new List<ProductDesign>();
         public ICollection<ProductImage> ProductImages { get; set; } = new List<ProductImage>();
     }
 }

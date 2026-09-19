@@ -11,6 +11,7 @@ namespace Domain.Models
         public string Name { get; set; }
         public string? Description { get; set; }
         public CategoryDto Category { get; set; }
+        public List<DesignDto> Designs { get; set; } = new List<DesignDto>();
         public string? SizeGuide { get; set; }
         public decimal CostPrice { get; set; }
         public decimal SellingPrice { get; set; }
