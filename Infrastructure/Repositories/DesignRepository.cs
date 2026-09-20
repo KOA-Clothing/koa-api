@@ -1,5 +1,6 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Models;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -64,6 +65,13 @@ namespace Infrastructure.Repositories
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<List<Design>> GetAllActive(CancellationToken ct = default)
+        {
+            return await _dbContext.Designs
+                .Where(c => c.DeletedAt == null && c.IsActive)
+                .ToListAsync(ct);
         }
 
         public async Task<Design?> UpdateAsync(Design design, CancellationToken ct = default)

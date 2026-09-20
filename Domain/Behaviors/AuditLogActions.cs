@@ -66,6 +66,9 @@ namespace Domain.Behaviors
         public const string ProductStatusChanged = "Product Status Changed";
         public const string ProductGenderChanged = "Product Gender Changed";
         public const string ProductAgeGroupChanged = "Product Age Group Changed";
+        public const string DesignLinked = "New Design Linked";
+        public const string DesignUnlinked = "Linked Design Removed";
+
 
         // Supabase Storage
         public const string UploadUrlIssued = "Upload Url Issued";

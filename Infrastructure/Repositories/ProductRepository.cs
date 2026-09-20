@@ -66,6 +66,8 @@ namespace Infrastructure.Repositories
 
             var items = await query
                 .Include(c => c.Category)
+                .Include(c => c.ProductDesigns.Where(pd => pd.DeletedAt == null))
+                    .ThenInclude(pd => pd.Design)
                 .OrderBy(c => c.Name)
                 .Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
@@ -86,6 +88,59 @@ namespace Infrastructure.Repositories
                 .LoadAsync(ct);
 
             return product;
+        }
+
+        public async Task<bool> LinkDesignAsync(Guid productId, Guid designId, CancellationToken ct = default)
+        {
+            var exists = await _dbContext.ProductDesigns
+                .AnyAsync(pd => pd.ProductId == productId && 
+                    pd.DesignId == designId && 
+                    pd.DeletedAt == null, ct);
+
+            if (exists)
+            {
+                return false;
+            }
+
+            var productDesign = new ProductDesign
+            {
+                Id = Guid.NewGuid(),
+                ProductId = productId,
+                DesignId = designId,
+                CreatedAt = DateTimeOffset.UtcNow,
+            };
+
+            _dbContext.ProductDesigns.Add(productDesign);
+
+            var rowsAffected = await _dbContext.SaveChangesAsync(ct);
+            return rowsAffected > 0;
+        }
+
+        public async Task<bool> IsDesignLinkedAsync(Guid productId, Guid designId, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductDesigns
+                .AnyAsync(pd => pd.ProductId == productId
+                             && pd.DesignId == designId
+                             && pd.DeletedAt == null, ct);
+        }
+
+        public async Task<bool> UnlinkDesignAsync(Guid productId, Guid designId, CancellationToken ct = default)
+        {
+            var productDesign = await _dbContext.ProductDesigns
+                .FirstOrDefaultAsync(pd => pd.ProductId == productId && 
+                    pd.DesignId == designId && 
+                    pd.DeletedAt == null, ct);
+
+            if (productDesign == null)
+            {
+                return false;
+            }
+
+            // Hard delete the mapping record
+            _dbContext.ProductDesigns.Remove(productDesign);
+
+            var rowsAffected = await _dbContext.SaveChangesAsync(ct);
+            return rowsAffected > 0;
         }
     }
 }

@@ -10,11 +10,11 @@ using System.Text;
 
 namespace Application.Category.Queries.GetAllActive
 {
-    public class GetAllActiveHandler : IRequestHandler<GetAllActiveCommand, Result<List<CategoryDto>>>
+    public class GetAllActiveCategoriesHandler : IRequestHandler<GetAllActiveCategoriesQuery, Result<List<CategoryDto>>>
     {
         private readonly IUserContext _userContext;
         private readonly ICategoryRepository _categoryRepository;
-        public GetAllActiveHandler(
+        public GetAllActiveCategoriesHandler(
             IUserContext userContext,
             ICategoryRepository categoryRepository
             )
@@ -23,7 +23,7 @@ namespace Application.Category.Queries.GetAllActive
             _categoryRepository = categoryRepository;
         }
 
-        public async Task<Result<List<CategoryDto>>> Handle(GetAllActiveCommand request, CancellationToken ct)
+        public async Task<Result<List<CategoryDto>>> Handle(GetAllActiveCategoriesQuery request, CancellationToken ct)
         {
             var clerkUserId = _userContext.GetClerkUserId();
             if (clerkUserId == string.Empty)

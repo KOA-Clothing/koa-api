@@ -5,9 +5,9 @@ using System.Text;
 
 namespace Application.PhoneNumber.Commands.Update
 {
-    public class UpdatePhoneNumberCommandHandler : AbstractValidator<UpdatePhoneNumberCommand>
+    public class UpdatePhoneNumberCommandValidator : AbstractValidator<UpdatePhoneNumberCommand>
     {
-        public UpdatePhoneNumberCommandHandler()
+        public UpdatePhoneNumberCommandValidator()
         {
             RuleFor(x => x.PhoneNumberId)
                 .NotEmpty()

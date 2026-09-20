@@ -7,5 +7,5 @@ using System.Text;
 
 namespace Application.Category.Queries.GetAllActive
 {
-    public record GetAllActiveCommand() : IRequest<Result<List<CategoryDto>>>;
+    public record GetAllActiveCategoriesQuery() : IRequest<Result<List<CategoryDto>>>;
 }

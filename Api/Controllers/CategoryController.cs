@@ -64,7 +64,7 @@ namespace Api.Controllers
         [HttpGet("all-active")]
         public async Task<IActionResult> GetAllActiveAsync(CancellationToken ct)
         {
-            var query = new GetAllActiveCommand();
+            var query = new GetAllActiveCategoriesQuery();
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

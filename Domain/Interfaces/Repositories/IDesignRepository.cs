@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,5 +13,6 @@ namespace Domain.Interfaces.Repositories
         Task<Design?> GetByIdAsync(Guid designId, CancellationToken ct = default);
         Task<Design?> UpdateAsync(Design design, CancellationToken ct = default);
         Task<Design?> DeleteAsync(Design design, CancellationToken ct = default);
+        Task<List<Design>> GetAllActive(CancellationToken ct = default);
     }
 }

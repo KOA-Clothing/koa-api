@@ -8,14 +8,17 @@ using Application.Product.Commands.ChangeProductGender;
 using Application.Product.Commands.ChangeProductStatus;
 using Application.Product.Commands.Create;
 using Application.Product.Commands.Delete;
+using Application.Product.Commands.LinkDesign;
 using Application.Product.Commands.ToggleActiveStatus;
 using Application.Product.Commands.ToggleFeaturedstatus;
+using Application.Product.Commands.UnlinkDesign;
 using Application.Product.Commands.Update;
 using Application.Product.Queries.GetPagedResult;
 using Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Api.Controllers
 {
@@ -99,6 +102,22 @@ namespace Api.Controllers
         public async Task<IActionResult> CreateAsync(CreateProductCommand command, CancellationToken ct)
         {
             var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost("{productId:Guid}/linked-designs")]
+        public async Task<IActionResult> LinkDesign([FromRoute] Guid productId, LinkDesignCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpDelete("{productId:Guid}/linked-designs")]
+        public async Task<IActionResult> UnlinkDesign([FromRoute] Guid productId, UnlinkDesignCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(commandWithId, ct);
             return result.ToActionResult();
         }
     }

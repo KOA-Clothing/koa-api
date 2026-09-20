@@ -1,8 +1,10 @@
 ﻿using Api.Extensions;
+using Application.Category.Queries.GetAllActive;
 using Application.Design.Commands.Create;
 using Application.Design.Commands.Delete;
 using Application.Design.Commands.ToggleActiveStatus;
 using Application.Design.Commands.Update;
+using Application.Design.Queries.GetAll;
 using Application.Design.Queries.GetPagedResult;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +28,14 @@ namespace Api.Controllers
         public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, [FromQuery] string search = "", [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
         {
             var query = new GetPagedDesignsQuery(pageIndex, pageSize, search);
+            var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpGet("all-active")]
+        public async Task<IActionResult> GetAllActiveAsync(CancellationToken ct)
+        {
+            var query = new GetAllActiveDesignsQuery();
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }
