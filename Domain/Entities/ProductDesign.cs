@@ -24,8 +24,8 @@ namespace Domain.Entities
         [Column("created_at")]
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
-        [Column("deleted_at")]
-        public DateTimeOffset? DeletedAt { get; set; }
+        //[Column("deleted_at")]
+        //public DateTimeOffset? DeletedAt { get; set; }
 
         // Navigation Properties
         [ForeignKey(nameof(ProductId))]

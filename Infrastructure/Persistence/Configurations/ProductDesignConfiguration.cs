@@ -16,10 +16,6 @@ namespace Infrastructure.Persistence.Configurations
                    .IsUnique()
                    .HasDatabaseName("idx_product_designs_product_id_design_id");
 
-            // Index for Soft Deletes
-            builder.HasIndex(pd => pd.DeletedAt)
-                   .HasDatabaseName("idx_product_designs_deleted_at");
-
             // Relationship Configurations with Cascade Delete
             builder.HasOne(pd => pd.Product)
                    .WithMany(p => p.ProductDesigns)

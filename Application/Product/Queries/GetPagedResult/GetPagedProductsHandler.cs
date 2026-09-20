@@ -49,7 +49,7 @@ namespace Application.Product.Queries.GetPagedResult
                     UpdatedAt = c.Category.UpdatedAt,
                 },
                 Designs = c.ProductDesigns
-                    .Where(pd => pd.DeletedAt == null && pd.Design != null && pd.Design.DeletedAt == null)
+                    .Where(pd => pd.Design != null && pd.Design.DeletedAt == null)
                     .Select(pd => new DesignDto
                     {
                         Id = pd.Design.Id,

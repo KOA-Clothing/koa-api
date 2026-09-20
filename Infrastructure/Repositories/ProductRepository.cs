@@ -66,7 +66,7 @@ namespace Infrastructure.Repositories
 
             var items = await query
                 .Include(c => c.Category)
-                .Include(c => c.ProductDesigns.Where(pd => pd.DeletedAt == null))
+                .Include(c => c.ProductDesigns)
                     .ThenInclude(pd => pd.Design)
                 .OrderBy(c => c.Name)
                 .Skip((pageIndex - 1) * pageSize)
@@ -94,8 +94,7 @@ namespace Infrastructure.Repositories
         {
             var exists = await _dbContext.ProductDesigns
                 .AnyAsync(pd => pd.ProductId == productId && 
-                    pd.DesignId == designId && 
-                    pd.DeletedAt == null, ct);
+                    pd.DesignId == designId, ct);
 
             if (exists)
             {
@@ -120,16 +119,14 @@ namespace Infrastructure.Repositories
         {
             return await _dbContext.ProductDesigns
                 .AnyAsync(pd => pd.ProductId == productId
-                             && pd.DesignId == designId
-                             && pd.DeletedAt == null, ct);
+                             && pd.DesignId == designId, ct);
         }
 
         public async Task<bool> UnlinkDesignAsync(Guid productId, Guid designId, CancellationToken ct = default)
         {
             var productDesign = await _dbContext.ProductDesigns
                 .FirstOrDefaultAsync(pd => pd.ProductId == productId && 
-                    pd.DesignId == designId && 
-                    pd.DeletedAt == null, ct);
+                    pd.DesignId == designId, ct);
 
             if (productDesign == null)
             {

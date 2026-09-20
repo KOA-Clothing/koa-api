@@ -527,10 +527,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
                     b.Property<Guid>("DesignId")
                         .HasColumnType("uuid")
                         .HasColumnName("design_id");
@@ -540,9 +536,6 @@ namespace Infrastructure.Migrations
                         .HasColumnName("product_id");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DeletedAt")
-                        .HasDatabaseName("idx_product_designs_deleted_at");
 
                     b.HasIndex("DesignId");
 
