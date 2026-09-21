@@ -25,7 +25,7 @@ namespace Api.Controllers
     [ApiController]
     [Route("api/v1/products")]
     [Authorize]
-    public class ProductController : Controller
+    public class ProductController : ControllerBase
     {
         private readonly IMediator _mediator;
 
