@@ -1,6 +1,7 @@
 ﻿using Api.Extensions;
-using Application.Product.Commands.ToggleActiveStatus;
-using Application.Product.Queries.GetPagedResult;
+using Application.Product.Commands.Delete;
+using Application.ProductVariant.Commands.Delete;
+using Application.ProductVariant.Commands.ToggleActiveStatus;
 using Application.ProductVariant.Queries.GetPagedResult;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -28,10 +29,18 @@ namespace Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPatch("{productId:Guid}/toggle-active-status")]
-        public async Task<IActionResult> ToggleActiveStatus([FromRoute] Guid productId, CancellationToken ct)
+        [HttpPatch("{variantId:Guid}/toggle-active-status")]
+        public async Task<IActionResult> ToggleActiveStatusAsync([FromRoute] Guid variantId, CancellationToken ct)
         {
-            var command = new ToggleProductActiveStatusCommand(productId);
+            var command = new ToggleProductVariantActiveStatusCommand(variantId);
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpDelete("{variantId:Guid}")]
+        public async Task<IActionResult> DeleteVariantAsync([FromRoute] Guid variantId, CancellationToken ct)
+        {
+            var command = new DeleteVariantCommand(variantId);
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

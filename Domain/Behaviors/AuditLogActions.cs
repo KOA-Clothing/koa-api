@@ -69,6 +69,9 @@ namespace Domain.Behaviors
         public const string DesignLinked = "New Design Linked";
         public const string DesignUnlinked = "Linked Design Removed";
 
+        // Product Variant
+        public const string ProductVariantActiveStatusToggled = "Product variant Active Status Toggled";
+        public const string ProductVariantDeleted = "Product Variant Deleted";
 
         // Supabase Storage
         public const string UploadUrlIssued = "Upload Url Issued";

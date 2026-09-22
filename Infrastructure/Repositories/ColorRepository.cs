@@ -35,6 +35,13 @@ namespace Infrastructure.Repositories
             return color;
         }
 
+        public async Task<List<Color>> GetAllActiveAsync(CancellationToken ct = default)
+        {
+            return await _dbContext.Colors
+                .Where(c => c.DeletedAt == null && c.IsActive)
+                .ToListAsync(ct);
+        }
+
         public async Task<Color?> GetByIdAsync(Guid colorId, CancellationToken ct = default)
         {
             return await _dbContext.Colors.FirstOrDefaultAsync(c => c.Id == colorId && c.DeletedAt == null, ct);

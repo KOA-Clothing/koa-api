@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,41 @@ namespace Infrastructure.Repositories
         public ProductVariantRepository(ApplicationDbContext dbContext)
         {
             _dbContext = dbContext;
+        }
+
+        public async Task<ProductVariant?> CreateAsync(ProductVariant variant, CancellationToken ct = default)
+        {
+            variant.CreatedAt = DateTimeOffset.UtcNow;
+
+            var varnt = await _dbContext.ProductVariants.AddAsync(variant, ct);
+            await _dbContext.SaveChangesAsync(ct);
+            await varnt.Reference(v => v.Color).LoadAsync(ct);
+            await varnt.Reference(v => v.Product).LoadAsync(ct);
+
+            return varnt.Entity;
+        }
+
+        public async Task<ProductVariant?> DeleteAsync(ProductVariant variant, CancellationToken ct = default)
+        {
+            variant.DeletedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.ProductVariants.Update(variant);
+            await _dbContext.SaveChangesAsync(ct);
+
+            await _dbContext.Entry(variant)
+                .Reference(v => v.Product)
+                .LoadAsync(ct);
+
+            await _dbContext.Entry(variant)
+                .Reference(v => v.Color)
+                .LoadAsync(ct);
+
+            return variant;
+        }
+
+        public async Task<ProductVariant?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductVariants.FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt == null, ct);
         }
 
         public async Task<(IReadOnlyList<ProductVariant> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
@@ -49,6 +85,40 @@ namespace Infrastructure.Repositories
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<bool> IsVariantExist(Guid productId, Guid colorId, ClothingSize size, CancellationToken ct)
+        {
+            var varnt = await _dbContext.ProductVariants.FirstOrDefaultAsync(v =>
+                v.ProductId == productId &&
+                v.ColorId == colorId &&
+                v.Size == size && 
+                v.DeletedAt == null, ct);
+
+            if(varnt == null)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        public async Task<ProductVariant?> UpdateAsync(ProductVariant variant, CancellationToken ct = default)
+        {
+            variant.UpdatedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.ProductVariants.Update(variant);
+            await _dbContext.SaveChangesAsync(ct);
+
+            await _dbContext.Entry(variant)
+                .Reference(v => v.Product)
+                .LoadAsync(ct);
+
+            await _dbContext.Entry(variant)
+                .Reference(v => v.Color)
+                .LoadAsync(ct);
+
+            return variant;
         }
     }
 }

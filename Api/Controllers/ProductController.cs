@@ -14,6 +14,7 @@ using Application.Product.Commands.ToggleFeaturedstatus;
 using Application.Product.Commands.UnlinkDesign;
 using Application.Product.Commands.Update;
 using Application.Product.Queries.GetPagedResult;
+using Application.ProductVariant.Commands.Create;
 using Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -115,6 +116,15 @@ namespace Api.Controllers
 
         [HttpDelete("{productId:Guid}/linked-designs")]
         public async Task<IActionResult> UnlinkDesign([FromRoute] Guid productId, UnlinkDesignCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        // Product Specific Variants
+        [HttpPost("{productId:Guid}/variants")]
+        public async Task<IActionResult> CreateVariantAsync([FromRoute] Guid productId, CreateVariantCommand command, CancellationToken ct)
         {
             var commandWithId = command with { ProductId = productId };
             var result = await _mediator.Send(commandWithId, ct);
