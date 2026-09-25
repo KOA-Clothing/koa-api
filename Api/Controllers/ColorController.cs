@@ -6,6 +6,7 @@ using Application.Color.Commands.Create;
 using Application.Color.Commands.Delete;
 using Application.Color.Commands.ToggleActiveStatus;
 using Application.Color.Commands.Update;
+using Application.Color.Queries.GetAllActive;
 using Application.Color.Queries.GetPagedResult;
 using Application.Design.Queries.GetAll;
 using Application.Design.Queries.GetPagedResult;
@@ -38,7 +39,7 @@ namespace Api.Controllers
         [HttpGet("all-active")]
         public async Task<IActionResult> GetAllActiveAsync(CancellationToken ct)
         {
-            var query = new GetAllActiveDesignsQuery();
+            var query = new GetAllActiveColorsQuery();
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

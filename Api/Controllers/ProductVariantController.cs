@@ -2,7 +2,9 @@
 using Application.Product.Commands.Delete;
 using Application.ProductVariant.Commands.Delete;
 using Application.ProductVariant.Commands.ToggleActiveStatus;
+using Application.ProductVariant.Queries.CheckVariationExists;
 using Application.ProductVariant.Queries.GetPagedResult;
+using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +27,18 @@ namespace Api.Controllers
         public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, [FromQuery] string search = "", [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
         {
             var query = new GetPagedProductVariantsQuery(pageIndex, pageSize, search);
+            var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpGet("exists")]
+        public async Task<IActionResult> CheckVariationExists(
+            [FromQuery] Guid productId,
+            [FromQuery] Guid colorId,
+            [FromQuery] ClothingSize size,
+            CancellationToken ct)
+        {
+            var query = new CheckVariationExistsQuery(productId, colorId, size);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

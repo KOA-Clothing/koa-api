@@ -52,55 +52,43 @@ namespace Infrastructure.Repositories
             return await _dbContext.ProductVariants.FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt == null, ct);
         }
 
-        public async Task<(IReadOnlyList<ProductVariant> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
+        public async Task<ProductVariant?> GetByParams(Guid productId, Guid colorId, ClothingSize size, CancellationToken ct = default)
         {
-            var query = _dbContext.ProductVariants.AsQueryable();
+            return await _dbContext.ProductVariants
+                .Include(v => v.Product)
+                .Include(v => v.Color)
+                .FirstOrDefaultAsync(v =>
+                    v.ProductId == productId &&
+                    v.ColorId == colorId &&
+                    v.Size == size &&
+                    v.DeletedAt == null);
+        }
+
+        public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
+        {
+            var query = _dbContext.Products.AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var searchLower = search.Trim().ToLower();
 
-                query = query.Where(v =>
-                    v.Product.Name.ToLower().Contains(searchLower) ||
-                    (v.Product.Description != null && v.Product.Description.ToLower().Contains(searchLower))
+                query = query.Where(p =>
+                    p.Name.ToLower().Contains(searchLower) ||
+                    (p.Description != null && p.Description.ToLower().Contains(searchLower))
                 );
             }
 
-            var productIdsQuery = query.Select(v => v.ProductId).Distinct();
-            var totalCount = await productIdsQuery.CountAsync(ct);
+            var totalCount = await query.CountAsync(ct);
 
-            var paginatedProductIds = await _dbContext.Products
-                .Where(p => productIdsQuery.Contains(p.Id))
+            var items = await query
+                .Include(p => p.Variants)
+                    .ThenInclude(v => v.Color) // Include color for mapping
                 .OrderBy(p => p.Name)
                 .Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
-                .Select(p => p.Id)
-                .ToListAsync(ct);
-
-            var items = await _dbContext.ProductVariants
-                .Include(v => v.Product)
-                .Include(v => v.Color)
-                .Where(v => paginatedProductIds.Contains(v.ProductId))
-                .OrderBy(v => v.Product.Name)
                 .ToListAsync(ct);
 
             return (items, totalCount);
-        }
-
-        public async Task<bool> IsVariantExist(Guid productId, Guid colorId, ClothingSize size, CancellationToken ct)
-        {
-            var varnt = await _dbContext.ProductVariants.FirstOrDefaultAsync(v =>
-                v.ProductId == productId &&
-                v.ColorId == colorId &&
-                v.Size == size && 
-                v.DeletedAt == null, ct);
-
-            if(varnt == null)
-            {
-                return false;
-            }
-
-            return true;
         }
 
         public async Task<ProductVariant?> UpdateAsync(ProductVariant variant, CancellationToken ct = default)

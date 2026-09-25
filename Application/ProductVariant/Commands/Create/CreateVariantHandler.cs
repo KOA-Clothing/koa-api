@@ -38,9 +38,9 @@ namespace Application.ProductVariant.Commands.Create
                 return Result<ProductVariantDto>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var isVariantExist = await _productVariantRepository.IsVariantExist(request.ProductId, request.ColorId, request.Size, ct);
+            var exitingVariant = await _productVariantRepository.GetByParams(request.ProductId, request.ColorId, request.Size, ct);
 
-            if(isVariantExist == true)
+            if(exitingVariant != null)
             {
                 return Result<ProductVariantDto>.Failure("Variant already exists.", ErrorCodes.Conflict);
             }
