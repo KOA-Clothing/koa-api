@@ -16,6 +16,8 @@ using Application.Product.Commands.Update;
 using Application.Product.Queries.GetPagedResult;
 using Application.ProductVariant.Commands.Create;
 using Domain.Entities;
+using Domain.Enums;
+using Domain.Models.Filters;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -36,9 +38,28 @@ namespace Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, [FromQuery] string search = "", [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, 
+            [FromQuery] string search = "", 
+            [FromQuery] int pageIndex = 1, 
+            [FromQuery] int pageSize = 10,
+            [FromQuery] Guid? productId = null,
+            [FromQuery] Gender? gender = null,
+            [FromQuery] AgeGroup? ageGroup = null,
+            [FromQuery] ProductStatus? status = null,
+            [FromQuery] bool? isActive = null,
+            [FromQuery] bool? isFeatured = null)
         {
-            var query = new GetPagedProductsQuery(pageIndex, pageSize, search);
+            var filter = new ProductFilter
+            {
+                ProductId = productId,
+                Gender = gender,
+                AgeGroup = ageGroup,
+                Status = status,
+                IsActive = isActive,
+                IsFeatured = isFeatured,
+            };
+
+            var query = new GetPagedProductsQuery(pageIndex, pageSize, search, filter);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

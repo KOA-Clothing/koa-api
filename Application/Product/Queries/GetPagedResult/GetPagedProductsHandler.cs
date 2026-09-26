@@ -31,7 +31,7 @@ namespace Application.Product.Queries.GetPagedResult
                 return Result<PaginatedData<ProductDto>>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var (products, totalCount) = await _productRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, cancellationToken);
+            var (products, totalCount) = await _productRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, request.filter, cancellationToken);
             var categoryList = products.Select(c => new ProductDto
             {
                 Id = c.Id,

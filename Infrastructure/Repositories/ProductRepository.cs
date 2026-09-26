@@ -1,5 +1,6 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Models.Filters;
 using Infrastructure.Persistence;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -46,7 +47,7 @@ namespace Infrastructure.Repositories
             return await _dbContext.Products.FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt == null, ct);
         }
 
-        public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
+        public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, ProductFilter filter, CancellationToken ct = default)
         {
             var query = _dbContext.Products.AsQueryable();
 
@@ -60,6 +61,42 @@ namespace Infrastructure.Repositories
                     (c.MetaTitle != null && c.MetaTitle.ToLower().Contains(searchLower)) ||
                     (c.MetaDescription != null && c.MetaDescription.ToLower().Contains(searchLower))
                 );
+            }
+
+            if (filter.ProductId.HasValue)
+            {
+                var productId = filter.ProductId.Value;
+                query = query.Where(p => p.Id == productId);
+            }
+
+            if (filter.Gender.HasValue)
+            {
+                var gender = filter.Gender.Value;
+                query = query.Where(p => p.Gender == gender);
+            }
+
+            if (filter.AgeGroup.HasValue)
+            {
+                var ageGroup = filter.AgeGroup.Value;
+                query = query.Where(p => p.AgeGroup == ageGroup);
+            }
+
+            if (filter.Status.HasValue)
+            {
+                var status = filter.Status.Value;
+                query = query.Where(p => p.Status == status);
+            }
+
+            if (filter.IsActive.HasValue)
+            {
+                var isActive = filter.IsActive.Value;
+                query = query.Where(p => p.IsActive == isActive);
+            }
+
+            if (filter.IsFeatured.HasValue)
+            {
+                var isFeatured = filter.IsFeatured.Value;
+                query = query.Where(p => p.IsFeatured == isFeatured);
             }
 
             var totalCount = await query.CountAsync(ct);
