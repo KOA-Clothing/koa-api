@@ -10,6 +10,8 @@ using Application.Color.Queries.GetAllActive;
 using Application.Color.Queries.GetPagedResult;
 using Application.Design.Queries.GetAll;
 using Application.Design.Queries.GetPagedResult;
+using Domain.Entities;
+using Domain.Models.Filters;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,9 +31,20 @@ namespace Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, [FromQuery] string search = "", [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, 
+            [FromQuery] string search = "", 
+            [FromQuery] int pageIndex = 1, 
+            [FromQuery] int pageSize = 10,
+            [FromQuery] Guid? colorId = null,
+            [FromQuery] bool? isActive = null)
         {
-            var query = new GetPagedColorsQuery(pageIndex, pageSize, search);
+            var filter = new ColorFilter
+            {
+                ColorId = colorId,
+                IsActive = isActive,
+            };
+
+            var query = new GetPagedColorsQuery(pageIndex, pageSize, search, filter);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

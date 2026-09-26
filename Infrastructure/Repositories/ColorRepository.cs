@@ -1,5 +1,6 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Models.Filters;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -47,7 +48,7 @@ namespace Infrastructure.Repositories
             return await _dbContext.Colors.FirstOrDefaultAsync(c => c.Id == colorId && c.DeletedAt == null, ct);
         }
 
-        public async Task<(IReadOnlyList<Color> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
+        public async Task<(IReadOnlyList<Color> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, ColorFilter filter, CancellationToken ct = default)
         {
             var query = _dbContext.Colors.AsQueryable();
 
@@ -59,6 +60,18 @@ namespace Infrastructure.Repositories
                     c.Name.ToLower().Contains(searchLower) ||
                     (c.HexCode != null && c.HexCode.ToLower().Contains(searchLower))
                 );
+            }
+
+            if (filter.ColorId.HasValue)
+            {
+                var colorId = filter.ColorId.Value;
+                query = query.Where(p => p.Id == colorId);
+            }
+
+            if (filter.IsActive.HasValue)
+            {
+                var isActive = filter.IsActive.Value;
+                query = query.Where(p => p.IsActive == isActive);
             }
 
             var totalCount = await query.CountAsync(ct);

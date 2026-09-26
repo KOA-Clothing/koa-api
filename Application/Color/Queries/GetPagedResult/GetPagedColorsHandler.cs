@@ -31,7 +31,7 @@ namespace Application.Color.Queries.GetPagedResult
                 return Result<PaginatedData<ColorDto>>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var (colors, totalCount) = await _colorRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, cancellationToken);
+            var (colors, totalCount) = await _colorRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, request.filter, cancellationToken);
             var colorList = colors.Select(c => new ColorDto
             {
                 Id = c.Id,
