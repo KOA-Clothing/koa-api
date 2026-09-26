@@ -30,7 +30,7 @@ namespace Application.Design.Queries.GetPagedResult
                 return Result<PaginatedData<DesignDto>>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var (designs, totalCount) = await _designRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, ct);
+            var (designs, totalCount) = await _designRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, request.filter, ct);
             var categoryList = designs.Select(c => new DesignDto
             {
                 Id = c.Id,

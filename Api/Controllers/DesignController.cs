@@ -6,6 +6,8 @@ using Application.Design.Commands.ToggleActiveStatus;
 using Application.Design.Commands.Update;
 using Application.Design.Queries.GetAll;
 using Application.Design.Queries.GetPagedResult;
+using Domain.Entities;
+using Domain.Models.Filters;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,9 +27,20 @@ namespace Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, [FromQuery] string search = "", [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, 
+            [FromQuery] string search = "", 
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] Guid? designId = null,
+            [FromQuery] bool? isActive = null)
         {
-            var query = new GetPagedDesignsQuery(pageIndex, pageSize, search);
+            var filter = new DesignFilter
+            {
+                DesignId = designId,
+                IsActive = isActive,
+            };
+
+            var query = new GetPagedDesignsQuery(pageIndex, pageSize, search, filter);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }
