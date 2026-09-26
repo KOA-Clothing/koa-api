@@ -1,5 +1,6 @@
 ﻿using Domain.Behaviors;
 using Domain.Models;
+using Domain.Models.Filters;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System;
@@ -12,6 +13,7 @@ namespace Application.Category.Queries.GetAll
     public record GetPagedCategoriesQuery(
         int PageIndex, 
         int PageSize,
-        string search
+        string search,
+        CategoryFilter filter
     ) : IRequest<Result<PaginatedData<CategoryDto>>>;
 }

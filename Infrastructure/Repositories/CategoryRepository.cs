@@ -1,6 +1,7 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
+using Domain.Models.Filters;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -31,7 +32,7 @@ namespace Infrastructure.Repositories
             return await _dbContext.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && c.DeletedAt == null, ct);
         }
 
-        public async Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
+        public async Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CategoryFilter filter, CancellationToken ct = default)
         {
             var query = _dbContext.Categories.AsQueryable();
 
@@ -43,6 +44,18 @@ namespace Infrastructure.Repositories
                     c.Name.ToLower().Contains(searchLower) ||
                     (c.Description != null && c.Description.ToLower().Contains(searchLower))
                 );
+            }
+
+            if (filter.CategoryId.HasValue)
+            {
+                var categoryId = filter.CategoryId.Value;
+                query = query.Where(p => p.Id == categoryId);
+            }
+
+            if (filter.IsActive.HasValue)
+            {
+                var isActive = filter.IsActive.Value;
+                query = query.Where(p => p.IsActive == isActive);
             }
 
             var totalCount = await query.CountAsync(ct);

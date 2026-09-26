@@ -4,9 +4,13 @@ using Application.Category.Commands.ToggleActiveStatus;
 using Application.Category.Commands.Update;
 using Application.Category.Queries.GetAll;
 using Application.Category.Queries.GetAllActive;
+using Domain.Entities;
+using Domain.Enums;
+using Domain.Models.Filters;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net.NetworkInformation;
 
 namespace Api.Controllers
 {
@@ -23,9 +27,20 @@ namespace Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, [FromQuery] string search = "", [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetPagedResultAsync(CancellationToken ct, 
+            [FromQuery] string search = "", 
+            [FromQuery] int pageIndex = 1, 
+            [FromQuery] int pageSize = 10,
+            [FromQuery] Guid? categoryId = null,
+            [FromQuery] bool? isActive = null)
         {
-            var query = new GetPagedCategoriesQuery(pageIndex, pageSize, search);
+            var filter = new CategoryFilter
+            {
+                CategoryId = categoryId,
+                IsActive = isActive,
+            };
+
+            var query = new GetPagedCategoriesQuery(pageIndex, pageSize, search, filter);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

@@ -31,7 +31,7 @@ namespace Application.Category.Queries.GetAll
                 return Result<PaginatedData<CategoryDto>>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var (categories, totalCount) = await _categoryRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, ct);
+            var (categories, totalCount) = await _categoryRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, request.filter, ct);
             var categoryList = categories.Select(c => new CategoryDto
             {
                 Id = c.Id,
