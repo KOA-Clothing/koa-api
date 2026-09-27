@@ -30,7 +30,7 @@ namespace Application.ProductVariant.Queries.CheckVariationExists
                 return Result<CheckVariationExistsResponse>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var existingVariant = await _productVariantRepository.GetByParams(request.ProductId, request.ColorId, request.Size, ct);
+            var existingVariant = await _productVariantRepository.GetByParamsAsync(request.ProductId, request.ColorId, request.Size, ct);
             if (existingVariant == null)
             {
                 return Result<CheckVariationExistsResponse>.Success(new CheckVariationExistsResponse

@@ -1,10 +1,12 @@
 ﻿using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
+using Domain.Models.Filters;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 
 namespace Infrastructure.Repositories
@@ -52,7 +54,7 @@ namespace Infrastructure.Repositories
             return await _dbContext.ProductVariants.FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt == null, ct);
         }
 
-        public async Task<ProductVariant?> GetByParams(Guid productId, Guid colorId, ClothingSize size, CancellationToken ct = default)
+        public async Task<ProductVariant?> GetByParamsAsync(Guid productId, Guid colorId, ClothingSize size, CancellationToken ct = default)
         {
             return await _dbContext.ProductVariants
                 .Include(v => v.Product)
@@ -64,7 +66,12 @@ namespace Infrastructure.Repositories
                     v.DeletedAt == null);
         }
 
-        public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default)
+        public async Task<ProductVariant?> GetBySkuAsync(string Sku, CancellationToken ty = default)
+        {
+            return await _dbContext.ProductVariants.FirstOrDefaultAsync(v => v.Sku == Sku && v.DeletedAt == null);
+        }
+
+        public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, ProductVariantFilter filter, CancellationToken ct = default)
         {
             var query = _dbContext.Products.AsQueryable();
 
@@ -76,6 +83,26 @@ namespace Infrastructure.Repositories
                     p.Name.ToLower().Contains(searchLower) ||
                     (p.Description != null && p.Description.ToLower().Contains(searchLower))
                 );
+            }
+
+            if (filter.ProductId.HasValue)
+            {
+                var productId = filter.ProductId.Value;
+                query = query.Where(p => p.Id == productId);
+            }
+
+            if (filter.ColorId.HasValue)
+            {
+                var colorId = filter.ColorId.Value;
+                query = query.Where(p => p.Variants
+                    .Any(v => v.ColorId == colorId && v.DeletedAt == null));
+            }
+
+            if (filter.Size.HasValue)
+            {
+                var size = filter.Size.Value;
+                query = query.Where(p => p.Variants
+                    .Any(v => v.Size == size && v.DeletedAt == null));
             }
 
             var totalCount = await query.CountAsync(ct);

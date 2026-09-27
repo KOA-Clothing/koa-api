@@ -38,11 +38,17 @@ namespace Application.ProductVariant.Commands.Create
                 return Result<ProductVariantDto>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var exitingVariant = await _productVariantRepository.GetByParams(request.ProductId, request.ColorId, request.Size, ct);
+            var exitingVariant = await _productVariantRepository.GetByParamsAsync(request.ProductId, request.ColorId, request.Size, ct);
 
             if(exitingVariant != null)
             {
                 return Result<ProductVariantDto>.Failure("Variant already exists.", ErrorCodes.Conflict);
+            }
+
+            var existingSku = await _productVariantRepository.GetBySkuAsync(request.Sku, ct);
+            if (exitingVariant != null)
+            {
+                return Result<ProductVariantDto>.Failure("Sku already exists.", ErrorCodes.Conflict);
             }
 
             var variant = await _productVariantRepository.CreateAsync(new Domain.Entities.ProductVariant

@@ -33,7 +33,7 @@ namespace Application.ProductVariant.Queries.GetPagedResult
                 return Result<PaginatedData<ProductVariantsCollectionDto>>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var (products, totalCount) = await _productVariantRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, cancellationToken);
+            var (products, totalCount) = await _productVariantRepository.GetPagedAsync(request.PageIndex, request.PageSize, request.search, request.filter, cancellationToken);
 
             var productVariantsList = products.Select(p => new ProductVariantsCollectionDto
             {
