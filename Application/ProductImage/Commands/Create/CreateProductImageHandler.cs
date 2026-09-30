@@ -69,7 +69,15 @@ namespace Application.ProductImage.Commands.Create
             {
                 return Result<ProductImageDto>.Failure("Maximum allowed product images count has reached.", ErrorCodes.Conflict);
             }
-            
+
+            // setup primary for the first image
+            var isPrimary = false;
+            var primaryImage = await _productImageRepository.GetPrimaryImageAsync(product.Id, ct);
+            if(primaryImage == null)
+            {
+                isPrimary = true;
+            }
+
             var image = await _productImageRepository.CreateAsync(new Domain.Entities.ProductImage
             {
                 Id = Guid.NewGuid(),
@@ -77,6 +85,7 @@ namespace Application.ProductImage.Commands.Create
                 ColorId = request.ColorId,
                 AltText = request.AltText,
                 ImageUrl = request.ImageUrl,
+                IsPrimary = isPrimary,
                 CreatedAt = DateTimeOffset.UtcNow
             });
 

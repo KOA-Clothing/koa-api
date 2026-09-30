@@ -1,7 +1,9 @@
 ﻿using Api.Extensions;
+using Application.ProductImage.Commands.ChangePrimaryImage;
 using Application.ProductImage.Commands.Create;
 using Application.ProductImage.Queries.GetImagesById;
 using Application.ProductImage.Queries.GetPagedResult;
+using Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -42,6 +44,14 @@ namespace Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(CreateProductImageCommand command, CancellationToken ct)   
         {
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPatch("{productId:Guid}/change-primary")]
+        public async Task<IActionResult> ChangePrimary([FromRoute] Guid productId,ChangePrimaryImageCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

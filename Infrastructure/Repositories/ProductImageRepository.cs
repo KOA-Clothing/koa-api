@@ -94,5 +94,37 @@ namespace Infrastructure.Repositories
             return await _dbContext.ProductImages
                 .Where(pi => pi.ProductId == productId && pi.DeletedAt == null).ToListAsync();
         }
+
+        public async Task<ProductImage?> GetPrimaryImageAsync(Guid productId, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductImages
+                .FirstOrDefaultAsync(pi =>
+                    pi.ProductId == productId &&
+                    pi.DeletedAt == null &&
+                    pi.IsPrimary == true);
+        }
+
+        public async Task<ProductImage?> GetByIdAsync(Guid productId, Guid imageId, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductImages
+                .FirstOrDefaultAsync(pi => 
+                    pi.ProductId == productId && 
+                    pi.Id == imageId &&
+                    pi.DeletedAt == null);
+        }
+
+        public async Task<ProductImage?> UpdateAsync(ProductImage updated, CancellationToken ct = default)
+        {
+            updated.UpdatedAt = DateTimeOffset.UtcNow;
+
+            _dbContext.ProductImages.Update(updated);
+            await _dbContext.SaveChangesAsync(ct);
+
+            await _dbContext.Entry(updated)
+                .Reference(p => p.Color)
+                .LoadAsync(ct);
+
+            return updated;
+        }
     }
 }

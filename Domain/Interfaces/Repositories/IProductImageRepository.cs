@@ -13,5 +13,8 @@ namespace Domain.Interfaces.Repositories
         Task<ProductImage?> CreateAsync(ProductImage productImage, CancellationToken ct = default);
         Task<int> GetMaxAllowedImagesAsync(Guid productId, CancellationToken ct = default);
         Task<List<ProductImage>> GetImagesByProductIdAsync(Guid productId, CancellationToken ct = default);
+        Task<ProductImage?> GetPrimaryImageAsync(Guid productId, CancellationToken ct = default);
+        Task<ProductImage?> GetByIdAsync(Guid productId, Guid imageId, CancellationToken ct = default);
+        Task<ProductImage?> UpdateAsync(ProductImage updated, CancellationToken ct = default);
     }
 }
