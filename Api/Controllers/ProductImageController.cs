@@ -1,5 +1,6 @@
 ﻿using Api.Extensions;
 using Application.ProductImage.Commands.Create;
+using Application.ProductImage.Queries.GetImagesById;
 using Application.ProductImage.Queries.GetPagedResult;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -25,13 +26,15 @@ namespace Api.Controllers
             [FromQuery] int pageIndex = 1,
             [FromQuery] int pageSize = 10)
         {
-            //var filter = new ProductVariantFilter
-            //{
-            //    ProductId = productId,
-            //    ColorId = colorId,
-            //};
+            var query = new GetPagedProductImagesTableDataQuery(pageIndex, pageSize, search);
+            var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
 
-            var query = new GetPagedProductImagesQuery(pageIndex, pageSize, search);
+        [HttpGet("{productId:Guid}")]
+        public async Task<IActionResult> GetByProductId([FromRoute] Guid productId, CancellationToken ct)
+        {
+            var query = new GetProductImagesByProductIdQuery(productId);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

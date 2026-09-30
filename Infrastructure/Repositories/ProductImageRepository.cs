@@ -31,31 +31,13 @@ namespace Infrastructure.Repositories
                 );
             }
 
-            //if (filter.ProductId.HasValue)
-            //{
-            //    var productId = filter.ProductId.Value;
-            //    query = query.Where(p => p.Id == productId);
-            //}
-
-            //if (filter.ColorId.HasValue)
-            //{
-            //    var colorId = filter.ColorId.Value;
-            //    query = query.Where(p => p.Variants
-            //        .Any(v => v.ColorId == colorId && v.DeletedAt == null));
-            //}
-
-            //if (filter.Size.HasValue)
-            //{
-            //    var size = filter.Size.Value;
-            //    query = query.Where(p => p.Variants
-            //        .Any(v => v.Size == size && v.DeletedAt == null));
-            //}
-
             var totalCount = await query.CountAsync(ct);
 
             var items = await query
-                .Include(p => p.ProductImages)
-                    .ThenInclude(pi => pi.Color) // Include color for mapping the nested ColorDto
+                .Include(p => p.ProductImages.Where(pi => pi.DeletedAt == null))
+                    .ThenInclude(pi => pi.Color)
+                .Include(p => p.Variants.Where(v => v.DeletedAt == null))
+                    .ThenInclude(v => v.Color)
                 .OrderBy(p => p.Name)
                 .Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
@@ -105,6 +87,12 @@ namespace Infrastructure.Repositories
                 .CountAsync(ct);
 
             return Math.Max(10, distinctColorCount * 2);
+        }
+
+        public async Task<List<ProductImage>> GetImagesByProductIdAsync(Guid productId, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductImages
+                .Where(pi => pi.ProductId == productId && pi.DeletedAt == null).ToListAsync();
         }
     }
 }

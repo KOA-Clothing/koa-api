@@ -7,9 +7,9 @@ using System.Text;
 
 namespace Application.ProductImage.Queries.GetPagedResult
 {
-    public record GetPagedProductImagesQuery(
+    public record GetPagedProductImagesTableDataQuery(
         int PageIndex,
         int PageSize,
         string search
-        ) : IRequest<Result<PaginatedData<ProductImageCollectionDto>>>;
+        ) : IRequest<Result<PaginatedData<ProductImageTableDetailsDto>>>;
 }

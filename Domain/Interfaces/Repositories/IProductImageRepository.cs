@@ -12,5 +12,6 @@ namespace Domain.Interfaces.Repositories
         Task<(int TotalImageCount, int ColorAssignedImageCount)> GetCountAsync(Guid productId, Guid? colorId, CancellationToken ct = default);
         Task<ProductImage?> CreateAsync(ProductImage productImage, CancellationToken ct = default);
         Task<int> GetMaxAllowedImagesAsync(Guid productId, CancellationToken ct = default);
+        Task<List<ProductImage>> GetImagesByProductIdAsync(Guid productId, CancellationToken ct = default);
     }
 }
