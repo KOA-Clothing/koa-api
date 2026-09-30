@@ -63,5 +63,48 @@ namespace Infrastructure.Repositories
 
             return (items, totalCount);
         }
+
+        public async Task<ProductImage?> CreateAsync(ProductImage productImage, CancellationToken ct = default)
+        {
+            productImage.CreatedAt = DateTimeOffset.UtcNow;
+
+            var newImage = await _dbContext.ProductImages.AddAsync(productImage, ct);
+            await _dbContext.SaveChangesAsync(ct);
+            await newImage.Reference(v => v.Color).LoadAsync(ct);
+
+            return newImage.Entity;
+        }
+
+        public async Task<(int TotalImageCount, int ColorAssignedImageCount)> GetCountAsync(Guid productId, Guid? colorId, CancellationToken ct = default)
+        {
+            var query = _dbContext.Set<ProductImage>()
+                .Where(x => x.ProductId == productId && x.DeletedAt == null);
+
+            var result = await query
+                .GroupBy(x => 1)
+                .Select(g => new
+                {
+                    TotalImageCount = g.Count(),
+                    ColorAssignedImageCount = g.Count(x => colorId.HasValue
+                        ? x.ColorId == colorId.Value
+                        : x.ColorId != null)
+                }).FirstOrDefaultAsync(ct);
+
+            return (
+                TotalImageCount: result?.TotalImageCount ?? 0,
+                ColorAssignedImageCount: result?.ColorAssignedImageCount ?? 0
+            );
+        }
+
+        public async Task<int> GetMaxAllowedImagesAsync(Guid productId, CancellationToken ct = default)
+        {
+            var distinctColorCount = await _dbContext.ProductVariants
+                .Where(pv => pv.ProductId == productId && pv.DeletedAt == null)
+                .Select(pv => pv.ColorId)
+                .Distinct()
+                .CountAsync(ct);
+
+            return Math.Max(10, distinctColorCount * 2);
+        }
     }
 }

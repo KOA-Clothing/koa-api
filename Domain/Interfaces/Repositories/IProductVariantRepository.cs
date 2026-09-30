@@ -16,5 +16,8 @@ namespace Domain.Interfaces.Repositories
         Task<ProductVariant?> CreateAsync(ProductVariant variant, CancellationToken ct = default);
         Task<ProductVariant?> GetByParamsAsync(Guid productId, Guid colorId, ClothingSize size, CancellationToken ct = default);
         Task<ProductVariant?> GetBySkuAsync(string Sku, CancellationToken ty = default);
+        Task<int> GetVariantCountAsync(Guid productId, CancellationToken ct = default);
+        //Task<int> GetAssignedColorsCountAsync(Guid productId, CancellationToken ct = default);
+
     }
 }

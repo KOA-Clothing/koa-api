@@ -73,6 +73,9 @@ namespace Domain.Behaviors
         public const string ProductVariantActiveStatusToggled = "Product variant Active Status Toggled";
         public const string ProductVariantDeleted = "Product Variant Deleted";
 
+        // Product Image
+        public const string ProductImageCreated = "Product Image Created";
+
         // Supabase Storage
         public const string UploadUrlIssued = "Upload Url Issued";
 

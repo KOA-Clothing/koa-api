@@ -9,5 +9,8 @@ namespace Domain.Interfaces.Repositories
     public interface IProductImageRepository
     {
         Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, CancellationToken ct = default);
+        Task<(int TotalImageCount, int ColorAssignedImageCount)> GetCountAsync(Guid productId, Guid? colorId, CancellationToken ct = default);
+        Task<ProductImage?> CreateAsync(ProductImage productImage, CancellationToken ct = default);
+        Task<int> GetMaxAllowedImagesAsync(Guid productId, CancellationToken ct = default);
     }
 }

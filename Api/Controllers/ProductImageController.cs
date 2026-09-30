@@ -1,4 +1,5 @@
 ﻿using Api.Extensions;
+using Application.ProductImage.Commands.Create;
 using Application.ProductImage.Queries.GetPagedResult;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -32,6 +33,13 @@ namespace Api.Controllers
 
             var query = new GetPagedProductImagesQuery(pageIndex, pageSize, search);
             var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateProductImageCommand command, CancellationToken ct)   
+        {
+            var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
     }

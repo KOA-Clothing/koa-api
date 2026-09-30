@@ -118,6 +118,13 @@ namespace Infrastructure.Repositories
             return (items, totalCount);
         }
 
+        public async Task<int> GetVariantCountAsync(Guid productId, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductVariants
+                .Where(pv => pv.ProductId == productId && pv.DeletedAt == null)
+                .CountAsync(ct);
+        }
+
         public async Task<ProductVariant?> UpdateAsync(ProductVariant variant, CancellationToken ct = default)
         {
             variant.UpdatedAt = DateTimeOffset.UtcNow;
