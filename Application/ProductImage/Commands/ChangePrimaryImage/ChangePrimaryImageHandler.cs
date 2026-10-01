@@ -47,14 +47,14 @@ namespace Application.ProductImage.Commands.ChangePrimaryImage
                 return Result<ProductImageDto>.Failure("Product image not found.", ErrorCodes.NotFound);
             }
 
-            requestedPrimaryImage.IsPrimary = true;
-            var updated = await _productImageRepository.UpdateAsync(requestedPrimaryImage, ct);
-
-            if(currentPrimary != null)
+            if (currentPrimary != null)
             {
                 currentPrimary.IsPrimary = false;
                 await _productImageRepository.UpdateAsync(currentPrimary, ct);
             }
+
+            requestedPrimaryImage.IsPrimary = true;
+            var updated = await _productImageRepository.UpdateAsync(requestedPrimaryImage, ct);
 
             if(updated == null)
             {

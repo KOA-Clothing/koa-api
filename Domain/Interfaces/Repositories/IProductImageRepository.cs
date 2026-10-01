@@ -16,5 +16,6 @@ namespace Domain.Interfaces.Repositories
         Task<ProductImage?> GetPrimaryImageAsync(Guid productId, CancellationToken ct = default);
         Task<ProductImage?> GetByIdAsync(Guid productId, Guid imageId, CancellationToken ct = default);
         Task<ProductImage?> UpdateAsync(ProductImage updated, CancellationToken ct = default);
+        Task<ProductImage?> DeleteAsync(ProductImage deleted, CancellationToken ct = default);
     }
 }

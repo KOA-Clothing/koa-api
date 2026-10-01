@@ -1,6 +1,7 @@
 ﻿using Api.Extensions;
 using Application.ProductImage.Commands.ChangePrimaryImage;
 using Application.ProductImage.Commands.Create;
+using Application.ProductImage.Commands.Delete;
 using Application.ProductImage.Queries.GetImagesById;
 using Application.ProductImage.Queries.GetPagedResult;
 using Domain.Entities;
@@ -52,6 +53,14 @@ namespace Api.Controllers
         public async Task<IActionResult> ChangePrimary([FromRoute] Guid productId,ChangePrimaryImageCommand command, CancellationToken ct)
         {
             var commandWithId = command with { ProductId = productId };
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpDelete("{productId:Guid}/images/{imageId:Guid}")]
+        public async Task<IActionResult> Delete([FromRoute] Guid productId, [FromRoute] Guid imageId, DeleteProductImageCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { ProductId = productId, ProductImageId = imageId };
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

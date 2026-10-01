@@ -128,5 +128,37 @@ namespace Infrastructure.Repositories
 
             return updated;
         }
+
+        public async Task<ProductImage?> DeleteAsync(ProductImage deleted, CancellationToken ct = default)
+        {
+            // Soft delete the image
+            deleted.DeletedAt = DateTimeOffset.UtcNow;
+            _dbContext.ProductImages.Update(deleted);
+
+            // If the image being deleted was the primary image, reassign primary status
+            if (deleted.IsPrimary)
+            {
+                deleted.IsPrimary = false; // Reset the deleted image's primary flag
+
+                // Try to find another active image for the same product
+                // Order by matching color first (if applicable), then by oldest creation date
+                var nextPrimaryImage = await _dbContext.ProductImages
+                    .Where(pi => pi.ProductId == deleted.ProductId
+                              && pi.DeletedAt == null
+                              && pi.Id != deleted.Id)
+                    .OrderByDescending(pi => deleted.ColorId != null && pi.ColorId == deleted.ColorId)
+                    .ThenBy(pi => pi.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (nextPrimaryImage != null)
+                {
+                    nextPrimaryImage.IsPrimary = true;
+                    _dbContext.ProductImages.Update(nextPrimaryImage);
+                }
+            }
+
+            await _dbContext.SaveChangesAsync(ct);
+            return deleted;
+        }
     }
 }
