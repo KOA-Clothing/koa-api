@@ -14,6 +14,7 @@ using Application.Product.Commands.ToggleFeaturedstatus;
 using Application.Product.Commands.UnlinkDesign;
 using Application.Product.Commands.Update;
 using Application.Product.Queries.GetPagedResult;
+using Application.Product.Queries.GetVariantRelatedColors;
 using Application.ProductVariant.Commands.Create;
 using Domain.Entities;
 using Domain.Enums;
@@ -149,6 +150,14 @@ namespace Api.Controllers
         {
             var commandWithId = command with { ProductId = productId };
             var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpGet("{productId:Guid}/variants/related-colors")]
+        public async Task<IActionResult> GetVariantRelatedColors([FromRoute] Guid productId, CancellationToken ct)
+        {
+            var query = new GetVariantRelatedColorsQuery(productId);
+            var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }
     }

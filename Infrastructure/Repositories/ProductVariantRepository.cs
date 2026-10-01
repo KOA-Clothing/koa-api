@@ -118,6 +118,15 @@ namespace Infrastructure.Repositories
             return (items, totalCount);
         }
 
+        public async Task<List<Domain.Entities.Color>> GetRelatedColorsByProductIdAsync(Guid productId, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductVariants
+                .Where(pv => pv.ProductId == productId && pv.DeletedAt == null)
+                .Select(pv => pv.Color).Where(c => c.DeletedAt == null)
+                .Distinct()
+                .ToListAsync(ct);
+        }
+
         public async Task<int> GetVariantCountAsync(Guid productId, CancellationToken ct = default)
         {
             return await _dbContext.ProductVariants

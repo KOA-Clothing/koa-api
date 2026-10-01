@@ -92,7 +92,9 @@ namespace Infrastructure.Repositories
         public async Task<List<ProductImage>> GetImagesByProductIdAsync(Guid productId, CancellationToken ct = default)
         {
             return await _dbContext.ProductImages
-                .Where(pi => pi.ProductId == productId && pi.DeletedAt == null).ToListAsync();
+                .Where(pi => pi.ProductId == productId && pi.DeletedAt == null)
+                .Include(pi => pi.Color)
+                .ToListAsync();
         }
 
         public async Task<ProductImage?> GetPrimaryImageAsync(Guid productId, CancellationToken ct = default)
