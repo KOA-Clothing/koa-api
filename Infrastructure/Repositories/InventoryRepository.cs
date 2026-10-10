@@ -1,0 +1,88 @@
+﻿using Domain.Entities;
+using Domain.Interfaces.Repositories;
+using Domain.Models.Filters;
+using Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Infrastructure.Repositories
+{
+    public class InventoryRepository : IInventoryRepository
+    {
+        private readonly ApplicationDbContext _dbContext;
+        public InventoryRepository(ApplicationDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<(IReadOnlyList<ProductVariant> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, InventoryFilter filter, CancellationToken ct = default)
+        {
+            // The inventory table's row is a single product variant, so the
+            // variant is the unit of filtering, counting AND pagination. The
+            // previous product-rooted query kept a product when ANY variant
+            // matched and then the handler's SelectMany expanded EVERY variant
+            // of that product, which is why a color/size/variantId filter
+            // returned extra rows. Soft-deleted variants are excluded by the
+            // global query filter; the Products.Any guard below does the same
+            // for variants whose parent product was soft-deleted (deleting a
+            // product does not cascade to its variants).
+            var query = _dbContext.ProductVariants
+                .Where(v => _dbContext.Products.Any(p => p.Id == v.ProductId))
+                .Include(v => v.Product)
+                .Include(v => v.Color)
+                .Include(v => v.Inventory)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var searchLower = search.Trim().ToLower();
+
+                query = query.Where(v =>
+                    v.Product.Name.ToLower().Contains(searchLower) ||
+                    (v.Product.Description != null && v.Product.Description.ToLower().Contains(searchLower))
+                );
+            }
+
+            if (filter.ProductId.HasValue)
+            {
+                var productId = filter.ProductId.Value;
+                query = query.Where(v => v.ProductId == productId);
+            }
+
+            if (filter.VariantId.HasValue)
+            {
+                var variantId = filter.VariantId.Value;
+                query = query.Where(v => v.Id == variantId);
+            }
+
+            if (filter.ColorId.HasValue)
+            {
+                var colorId = filter.ColorId.Value;
+                query = query.Where(v => v.ColorId == colorId);
+            }
+
+            if (filter.Size.HasValue)
+            {
+                var size = filter.Size.Value;
+                query = query.Where(v => v.Size == size);
+            }
+
+            var totalCount = await query.CountAsync(ct);
+
+            // Deterministic, stable ordering (product -> color -> size) so
+            // pagination can't duplicate/skip rows across pages. Mirrors the
+            // order the table displays.
+            var items = await query
+                .OrderBy(v => v.Product.Name)
+                .ThenBy(v => v.Color.Name)
+                .ThenBy(v => v.Size)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+    }
+}

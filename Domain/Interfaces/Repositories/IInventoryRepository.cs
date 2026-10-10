@@ -1,0 +1,14 @@
+﻿using Domain.Entities;
+using Domain.Models.Filters;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Domain.Interfaces.Repositories
+{
+    public interface IInventoryRepository
+    {
+        Task<(IReadOnlyList<ProductVariant> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, InventoryFilter filter, CancellationToken ct = default);
+
+    }
+}
