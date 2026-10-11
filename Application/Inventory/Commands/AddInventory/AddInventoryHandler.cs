@@ -1,5 +1,6 @@
 ﻿using Domain.Behaviors;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models;
@@ -55,12 +56,24 @@ namespace Application.Inventory.Commands.AddInventory
                 return Result<AddInventoryResponse>.Failure("Failed to update inventory.", ErrorCodes.OperationFailed);
             }
 
+            // Add Stock Movement Record
+            var stockMovement = await _inventoryRepository.AddStockMovementRecordAsync(new StockMovement
+            {
+                Id = Guid.NewGuid(),
+                InventoryId = updated.Id,
+                MovementType = StockMovementType.IN,
+                QuantityChanged = request.Quantity,
+                CreatedByClerkId = clerkUserId,
+                CreatedAt = DateTimeOffset.UtcNow
+            }, ct);
+
             // Audit Logs
             var auditLogValues = JsonSerializer.Serialize(new
             {
                 InventoryId = updated.Id,
                 VariantId = updated.VariantId,
                 NewQuantity = updated.Quantity,
+                StockMovementId = stockMovement.Id,
             });
 
             await _auditLogRepository.AddAsync(new AuditLog

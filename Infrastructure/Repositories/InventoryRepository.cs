@@ -17,6 +17,14 @@ namespace Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
+        public async Task<StockMovement?> AddStockMovementRecordAsync(StockMovement stockMovement, CancellationToken ct = default)
+        {
+            stockMovement.CreatedAt = DateTimeOffset.UtcNow;
+            _dbContext.StockMovements.Add(stockMovement);
+            await _dbContext.SaveChangesAsync(ct);
+            return stockMovement;
+        }
+
         public async Task<Inventory?> GetByIdAsync(Guid inventoryId, CancellationToken ct = default)
         {
             return await _dbContext.Inventories.FirstOrDefaultAsync(i => i.Id == inventoryId && i.DeletedAt == null, ct);

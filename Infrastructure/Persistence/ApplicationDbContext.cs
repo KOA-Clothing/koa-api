@@ -28,6 +28,7 @@ namespace Infrastructure.Persistence
         public DbSet<ProductDesign> ProductDesigns { get; set; }
         public DbSet<ProductImage> ProductImages { get; set; }
         public DbSet<Inventory> Inventories { get; set; }
+        public DbSet<StockMovement> StockMovements { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
