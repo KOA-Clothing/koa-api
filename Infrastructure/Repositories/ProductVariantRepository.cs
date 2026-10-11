@@ -24,7 +24,23 @@ namespace Infrastructure.Repositories
             variant.CreatedAt = DateTimeOffset.UtcNow;
 
             var varnt = await _dbContext.ProductVariants.AddAsync(variant, ct);
+
+            // add inventory for the new variant
+            var inventory = new Inventory
+            {
+                Id = Guid.NewGuid(),
+                VariantId = varnt.Entity.Id,
+                Quantity = 0,
+                LowStockThreshold = 5,
+                ReservedQuantity = 0,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+
+            await _dbContext.Inventories.AddAsync(inventory, ct);
+
             await _dbContext.SaveChangesAsync(ct);
+
             await varnt.Reference(v => v.Color).LoadAsync(ct);
             await varnt.Reference(v => v.Product).LoadAsync(ct);
 

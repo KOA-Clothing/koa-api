@@ -9,6 +9,7 @@ namespace Domain.Interfaces.Repositories
     public interface IInventoryRepository
     {
         Task<(IReadOnlyList<ProductVariant> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, InventoryFilter filter, CancellationToken ct = default);
-
+        Task<Inventory?> GetByIdAsync(Guid inventoryId, CancellationToken ct = default);
+        Task<Inventory?> UpdateAsync(Inventory inventory, CancellationToken ct = default);
     }
 }

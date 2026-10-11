@@ -1,11 +1,15 @@
 ﻿using Api.Extensions;
 using Application.Design.Queries.GetPagedResult;
+using Application.Inventory.Commands.AddInventory;
 using Application.Inventory.Queries.GetPagedResult;
+using Application.ProductVariant.Commands.Delete;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Models.Filters;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Api.Controllers
 {
@@ -41,6 +45,14 @@ namespace Api.Controllers
 
             var query = new GetPagedInventoryQuery(pageIndex, pageSize, search, filter);
             var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPatch("{inventoryId:guid}/add")]
+        public async Task<IActionResult> AddInventory([FromRoute] Guid inventoryId, AddInventoryCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { InventoryId = inventoryId };
+            var result = await _mediator.Send(commandWithId, ct);
             return result.ToActionResult();
         }
     }

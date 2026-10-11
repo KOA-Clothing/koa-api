@@ -17,6 +17,11 @@ namespace Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
+        public async Task<Inventory?> GetByIdAsync(Guid inventoryId, CancellationToken ct = default)
+        {
+            return await _dbContext.Inventories.FirstOrDefaultAsync(i => i.Id == inventoryId && i.DeletedAt == null, ct);
+        }
+
         public async Task<(IReadOnlyList<ProductVariant> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, InventoryFilter filter, CancellationToken ct = default)
         {
             // The inventory table's row is a single product variant, so the
@@ -83,6 +88,14 @@ namespace Infrastructure.Repositories
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<Inventory?> UpdateAsync(Inventory inventory, CancellationToken ct = default)
+        {
+            inventory.UpdatedAt = DateTimeOffset.UtcNow;
+            _dbContext.Inventories.Update(inventory);
+            await _dbContext.SaveChangesAsync(ct);
+            return inventory;
         }
     }
 }

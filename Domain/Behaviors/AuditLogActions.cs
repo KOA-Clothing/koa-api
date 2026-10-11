@@ -77,6 +77,10 @@ namespace Domain.Behaviors
         public const string ProductImageCreated = "Product Image Created";
         public const string ProductImageDeleted = "Product Image Deleted";
 
+        // Inventory
+        public const string InventoryIncreased = "Inventory Increased";
+        public const string InventoryDecreased = "Inventory Decreased";
+
         // Supabase Storage
         public const string UploadUrlIssued = "Upload Url Issued";
 

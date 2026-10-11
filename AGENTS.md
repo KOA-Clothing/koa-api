@@ -1,93 +1,79 @@
 # AGENTS.md
 
-## Build & Run
+## Build, Run & Deploy
 
-```bash
-dotnet build Api/Api.csproj    # only Api project needed (references all others)
-dotnet run --project Api       # starts on http://localhost:5261 (dev profile)
-```
+- Requires the .NET 10 SDK (`net10.0`). Solution is `koa-api.slnx`.
+- `dotnet build` (repo root, builds all projects) or `dotnet build Api/Api.csproj` (Api references the rest). Build currently succeeds with 0 warnings.
+- `dotnet run --project Api` → `http://localhost:5261` (default `http` launch profile in `Api/Properties/launchSettings.json`).
+- No test projects, so `dotnet test` is a no-op. Also no `.editorconfig`, `global.json`, `Directory.Packages.props`, or dotnet-tool manifest — package versions are pinned inline in each `.csproj`.
+- CI: `.github/workflows/main_koa-api.yml` builds, publishes, and deploys to Azure Web App `koa-api` on push to `main` (uses `AZUREAPPSERVICE_*` repo secrets). No other pipelines.
 
-No test projects exist. No CI/CD pipelines. No `.editorconfig` or `global.json`.
+## Config & Secrets (read before running)
+
+- `Api/appsettings.json` and `Api/appsettings.Development.json` are **gitignored** (`.gitignore` lines 484-485). A fresh clone has no config and the app fails at startup: the DB connection string is null and `Supabase:Url` is null, and Supabase is initialized *before* the host is built.
+- These files hold real credentials (Clerk, DB password, Azure Communication Services, Supabase). Do not commit them; recreate from env vars or user-secrets on a fresh clone.
 
 ## Architecture
 
-Clean Architecture — four projects, strict dependency flow:
+Clean Architecture, four projects (dependency direction enforced by project references):
 
 ```
 Api → Application → Domain
 Api → Infrastructure → Domain
-Application → Infrastructure (for repository/service references)
+Application → Infrastructure   # Application references Infrastructure (unusual, but intentional)
 ```
 
-- **Api** — ASP.NET Core Web API (entrypoint, controllers, DI wiring)
-- **Application** — CQRS commands/queries via MediatR + FluentValidation
-- **Domain** — Entities, interfaces, behaviors, enums
-- **Infrastructure** — EF Core (PostgreSQL), Clerk webhook, repos, email, storage
+- **Api** — entrypoint, controllers, all DI wiring in `Api/Program.cs`.
+- **Application** — CQRS commands/queries, handlers, validators, organized as `{Feature}/Commands|Queries/...`.
+- **Domain** — entities, enums, DTOs/models, interfaces, `Result<T>`, `ErrorCodes`, `ValidationBehavior`.
+- **Infrastructure** — EF Core (PostgreSQL), repositories, Clerk webhook dispatch, email, storage.
 
-## CQRS Pattern (every feature follows this)
+## CQRS Flow
 
 ```
-Controller → IMediator.Send(Command/Query) → Handler → returns Result<T>
-controller calls result.ToActionResult() to map to HTTP response
+Controller → IMediator.Send(...) → Handler → Result<T> → result.ToActionResult()
 ```
 
-- Commands/queries live in `Application/{Feature}/Commands/` or `Queries/`
-- Handlers return `Domain.Behaviors.Result<T>` — never raw HTTP responses
-- `Api.Extensions.ResultExtension.ToActionResult()` maps `Result<T>` error codes to HTTP status codes
-- FluentValidation validators registered via `ValidationBehavior<TRequest, TResponse>` pipeline behavior
+- Handlers return `Domain.Behaviors.Result<T>.Success(data)` / `.Failure(message, ErrorCodes.X)` — never `IActionResult`.
+- `Api/Extensions/ResultExtension.ToActionResult()` maps `ErrorCodes` → HTTP status; unmapped codes become 500.
+- Mutating handlers write an `AuditLog` via `IAuditLogRepository` (an `AuditLogActions` constant, JSON-serialized `Values`, Clerk user id + client IP). Follow this for new mutating handlers.
+- Namespaces do **not** always match folder names: `Application/Category/Queries/GetPagedResult/` declares `Application.Category.Queries.GetAll`, and `Application/Users/Queries/GetProfile/` declares `Application.Users.Queries.Me`. Trust the existing `namespace`, not the folder path.
 
-## Error Handling
+## MediatR & Validation Gotchas
 
-- Error codes defined in `Domain.Behaviors.ErrorCodes` (string constants)
-- HTTP status mapping in `Api.Extensions.ResultExtension`
-- All handlers return `Result<T>.Success(data)` or `Result<T>.Failure(error, errorCode)`
-
-## Entity Conventions
-
-- Data annotations (`[Table]`, `[Column]`, `[Key]`, `[Required]`, `[StringLength]`)
-- Soft-delete via `DateTimeOffset? DeletedAt` — auto-filtered by `ApplicationDbContext.OnModelCreating`
-- `CreatedAt`/`UpdatedAt` always `DateTimeOffset.UtcNow`
-- Table names: snake_case plural (`users`, `categories`, `user_sessions`)
+- `Program.cs` repeats `AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(SomeHandler).Assembly))` ~25 times, but every command/query/notification handler lives in the single `Application` assembly. Any one line discovers them all, so you do **not** need a new registration line for a new handler in Application (Clerk notification handlers included). Add one only if handlers ever move to another assembly.
+- `ValidationBehavior<,>` is registered, but **validators are never registered** (`AddValidatorsFromAssembly` is absent despite the `FluentValidation.DependencyInjectionExtensions` reference). `IValidator<TRequest>` resolves to an empty set, so all `AbstractValidator`s are effectively dead until validator registration is wired up in `Program.cs`.
 
 ## Auth
 
-- **Clerk** for authentication — JWT Bearer via `Microsoft.AspNetCore.Authentication.JwtBearer`
-- Clerk webhook at `POST /api/webhooks/clerk` — verified with Svix, fire-and-forget to MediatR notification handlers
-- `IUserContext` extracts current user from JWT claims (clerk ID, email, IP)
-- `[Authorize]` on most endpoints; `[Authorize(Roles = "admin")]` on admin-only
+- Clerk issues the JWTs; validated as JWT Bearer (`Clerk:Authority`, audience not validated).
+- Class-level `[Authorize]` on most controllers; admin-only controllers use `[Authorize(Roles = "admin")]` (Categories, Colors, Designs, Inventory). `StorageController` and `ClerkWebhookController` have no `[Authorize]`.
+- Startup seeds roles: `Admin`, `Owner`, `Moderator`, `Customer`.
+- Clerk webhook: `POST /api/webhooks/clerk` (note: **not** under `api/v1`). Svix-verified, then fire-and-forget via `Task.Run` + a fresh DI scope + `mediator.Publish(...)` so the request returns `200` immediately.
 
-## Database
+## Database & Migrations
 
-- **Supabase PostgreSQL** via `Npgsql.EntityFrameworkCore.PostgreSQL`
-- Connection string in `Api/appsettings.json` → `ConnectionStrings:SupabaseDBConnection`
-- EF Core migrations in `Infrastructure/Migrations/`
-- `DbInitializer.SeedAsync()` seeds roles on startup (Admin, Owner, Moderator, Customer)
-- Npgsql `EnableDynamicJson()` enabled for JSON column support
-- `ApplicationDbContext` auto-applies soft-delete query filters on any entity with `DeletedAt`
+- Supabase PostgreSQL via Npgsql with `EnableDynamicJson()`.
+- On startup `Program.cs` runs `Database.MigrateAsync()` then `DbInitializer.SeedAsync()` (roles) — migrations auto-apply, no manual `dotnet ef database update` needed.
+- Add a migration: `dotnet ef migrations add <Name> --project Infrastructure --startup-project Api` (DbContext lives in Infrastructure; host/startup is Api; no design-time factory). `dotnet ef` 10.x must be installed globally — there is no tool manifest.
+- Soft delete: any entity with `DateTimeOffset? DeletedAt` gets an automatic global query filter in `ApplicationDbContext.OnModelCreating` (dynamic reflection loop). Per-entity configs live in `Infrastructure/Persistence/Configurations/*.cs`.
+- `CreatedAt`/`UpdatedAt` are always `DateTimeOffset.UtcNow`; table names are snake_case plural (`users`, `categories`, `user_sessions`).
 
-## MediatR Registration
+## IUserContext
 
-Assembly-scanned per handler type in `Api/Program.cs` — new handlers are auto-discovered but each domain assembly must be explicitly registered:
-```csharp
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(SomeHandler).Assembly));
-```
+- `IUserContext.GetUserId()` resolves the user row with a **synchronous** `.GetAwaiter().GetResult()` DB call (sync-over-async) and is injected into most handlers. Prefer `GetClerkUserId()`/`GetUserEmail()` when you only need claim data and want to avoid the blocking DB hit.
+
+## Dead / Inactive Code (do not assume it is wired)
+
+- `IPasswordHasher`/`PasswordHasher`, `ISha256HashingService`/`Sha256HashingService`, and `ITokenService`/`TokenService` exist, but their DI registrations are commented out in `Program.cs` and nothing in Application uses them (Clerk handles auth).
 
 ## External Services
 
-- **Clerk Sync** — `IClerkSyncService` / `ClerkSyncService` (HttpClient-based, for syncing user data back to Clerk)
-- **Azure Communication Services** — email sending via `AzureEmailService`
-- **Supabase Storage** — image uploads via `ISupabaseStorageService`, bucket: `koa-images`
+- Clerk Sync — `IClerkSyncService` (typed `HttpClient`) syncs user data back to Clerk.
+- Azure Communication Services — email via `AzureEmailService` (`AzureCommunicationServices` config).
+- Supabase Storage — uploads via `ISupabaseStorageService`, bucket `koa-images`.
 
-## CORS
+## CORS & Routing
 
-Allowed origins hardcoded in `Api/Program.cs`: `http://localhost:3000` and a dev tunnel URL. Update there when adding new origins.
-
-## API Versioning
-
-All routes prefixed `api/v1/` — manual prefix, no versioning middleware.
-
-## Key Gotchas
-
-- `UserContext.GetUserId()` calls `.GetAwaiter().GetResult()` synchronously — avoid in async-heavy paths
-- Category commands (Delete, Update) folders exist in `.csproj` but are empty — no implementation yet
-- `appsettings.json` contains secrets (Clerk keys, DB password, Supabase keys) — this repo likely needs env vars or user-secrets before production
+- CORS origins are hardcoded in `Api/Program.cs` (`http://localhost:3000` + a dev-tunnel URL); update there for new origins.
+- All app routes are manually prefixed `api/v1/...` (no versioning middleware). `/` redirects to `/swagger`; Swagger UI is only enabled in Development.
