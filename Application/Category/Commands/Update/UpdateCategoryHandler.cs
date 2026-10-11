@@ -17,13 +17,13 @@ namespace Application.Category.Commands.Update
     {
         private readonly IUserContext _userContext;
         private readonly ICategoryRepository _categoryRepository;
-        private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IStorageService _supabaseStorageService;
         private readonly IAuditLogRepository _auditLogRepository;
 
         public UpdateCategoryHandler(
             IUserContext userContext,
             ICategoryRepository categoryRepository,
-            ISupabaseStorageService supabaseStorageService,
+            IStorageService supabaseStorageService,
             IAuditLogRepository auditLogRepository
             )
         {

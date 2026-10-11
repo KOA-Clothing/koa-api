@@ -19,13 +19,13 @@ namespace Application.ProductImage.Commands.Delete
         private readonly IProductImageRepository _productImageRepository;
         private readonly IProductRepository _productRepository;
         private readonly IAuditLogRepository _auditLogRepository;
-        private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IStorageService _supabaseStorageService;
         public DeleteProductImageHandler(
             IUserContext userContext,
             IProductImageRepository productImageRepository,
             IProductRepository productRepository,
             IAuditLogRepository auditLogRepository,
-            ISupabaseStorageService supabaseStorageService
+            IStorageService supabaseStorageService
             )
         {
             _userContext = userContext;

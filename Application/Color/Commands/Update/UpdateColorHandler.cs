@@ -16,12 +16,12 @@ namespace Application.Color.Commands.Update
     {
         private readonly IColorRepository _colorRepository;
         private readonly IUserContext _userContext;
-        private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IStorageService _supabaseStorageService;
         private readonly IAuditLogRepository _auditLogRepository;
         public UpdateColorHandler(
             IUserContext userContext,
             IColorRepository colorRepository,
-            ISupabaseStorageService supabaseStorageService,
+            IStorageService supabaseStorageService,
             IAuditLogRepository auditLogRepository
             )
         {

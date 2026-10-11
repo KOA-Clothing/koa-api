@@ -17,13 +17,13 @@ namespace Application.Storage.Queries.GetUploadUrl
     public class GetUploadUrlHandler : IRequestHandler<GetUploadUrlQuery, Result<GenerateUploadUrlResponse>>
     {
         private const string BucketName = "koa-images";
-        private readonly ISupabaseStorageService _storageService;
+        private readonly IStorageService _storageService;
         private readonly IConfiguration _configuration;
         private readonly IAuditLogRepository _auditLogRepository;
         private readonly IUserContext _userContext;
 
         public GetUploadUrlHandler(
-            ISupabaseStorageService storageService, 
+            IStorageService storageService, 
             IConfiguration configuration,
             IAuditLogRepository auditLogRepository,
             IUserContext userContext
@@ -37,7 +37,7 @@ namespace Application.Storage.Queries.GetUploadUrl
 
         public async Task<Result<GenerateUploadUrlResponse>> Handle(GetUploadUrlQuery request, CancellationToken ct)
         {
-            var bucketName = _configuration["Supabase:BucketName"] ?? "koa-images";
+            var bucketName = _configuration["Storage:BucketName"] ?? BucketName;
 
             if (string.IsNullOrWhiteSpace(request.FileName))
                 return Result<GenerateUploadUrlResponse>.Failure("FileName is required.", ErrorCodes.BadRequest);
@@ -56,7 +56,7 @@ namespace Application.Storage.Queries.GetUploadUrl
                 : $"{request.Folder.Trim('/')}/{uniqueFileName}";
 
             // 3. Request the presigned URL from Supabase
-            var uploadUrl = await _storageService.GetSignedUploadUrlAsync(BucketName, filePath);
+            var uploadUrl = await _storageService.GetSignedUploadUrl(BucketName, filePath);
 
             // 4. Pre-compute the public URL so the frontend doesn't have to guess it
             var publicUrl = _storageService.GetPublicUrl(BucketName, filePath);
@@ -82,8 +82,8 @@ namespace Application.Storage.Queries.GetUploadUrl
 
             return Result<GenerateUploadUrlResponse>.Success(new GenerateUploadUrlResponse
             {
-                UploadUrl = uploadUrl.SignedUrl.ToString(),
-                FilePath = filePath, // Use this for your CreateCategoryCommand
+                UploadUrl = uploadUrl,
+                FilePath = filePath,
                 PublicUrl = publicUrl
             });
         }
