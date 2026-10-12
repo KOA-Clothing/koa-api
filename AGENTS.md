@@ -6,7 +6,14 @@
 - `dotnet build` (repo root, builds all projects) or `dotnet build Api/Api.csproj` (Api references the rest). Build currently succeeds with 0 warnings.
 - `dotnet run --project Api` → `http://localhost:5261` (default `http` launch profile in `Api/Properties/launchSettings.json`).
 - No test projects, so `dotnet test` is a no-op. Also no `.editorconfig`, `global.json`, `Directory.Packages.props`, or dotnet-tool manifest — package versions are pinned inline in each `.csproj`.
-- CI: `.github/workflows/main_koa-api.yml` builds, publishes, and deploys to Azure Web App `koa-api` on push to `main` (uses `AZUREAPPSERVICE_*` repo secrets). No other pipelines.
+- CI: `.github/workflows/docker-publish.yml` builds the Docker image and pushes it to Docker Hub (repo `koa-api`) on push to `main`, using `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` repo secrets. No other pipelines, and no in-repo deploy step.
+
+## Docker
+
+- The Dockerfile lives at `Api/Dockerfile` (VS-generated), but the build **context must be the repo root** — its `COPY` paths (`Api/Api.csproj`, etc.) are root-relative. Build with `docker build -f Api/Dockerfile -t koa-api .` from the repo root (CI uses `context: .` + `file: ./Api/Dockerfile`).
+- The root `.dockerignore` (the one applied for a root context) excludes `**/bin`, `**/obj`, and `**/appsettings*.json`, so the image ships with **no config**. Supply `ConnectionStrings__SupabaseDBConnection`, `Supabase__Url`, `Supabase__SecretKey`, `Clerk__Authority`, etc. as env vars at runtime or startup fails.
+- The container listens on `8080` (`ASPNETCORE_HTTP_PORTS`) and runs as non-root (`USER $APP_UID`); expose/route port 8080.
+- `app.UseHttpsRedirection()` runs alongside an unconfigured `UseForwardedHeaders()`; behind an ingress that terminates TLS this can loop. Set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` in the container.
 
 ## Config & Secrets (read before running)
 
