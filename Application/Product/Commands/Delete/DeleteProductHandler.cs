@@ -18,13 +18,13 @@ namespace Application.Product.Commands.Delete
     {
         private readonly IUserContext _userContext;
         private readonly IProductRepository _productRepository;
-        private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IStorageService _supabaseStorageService;
         private readonly IAuditLogRepository _auditLogRepository;
 
         public DeleteProductHandler(
             IUserContext userContext,
             IProductRepository productRepository,
-            ISupabaseStorageService supabaseStorageService,
+            IStorageService supabaseStorageService,
             IAuditLogRepository auditLogRepository
             )
         {

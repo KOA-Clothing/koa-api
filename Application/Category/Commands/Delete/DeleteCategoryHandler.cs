@@ -16,13 +16,13 @@ namespace Application.Category.Commands.Update
     {
         private readonly ICategoryRepository _categoryRepository;
         private readonly IUserContext _userContext;
-        private readonly ISupabaseStorageService _supabaseStorageService;
+        private readonly IStorageService _supabaseStorageService;
         private readonly IAuditLogRepository _auditLogRepository;
 
         public DeleteCategoryHandler(
             ICategoryRepository categoryRepository,
             IUserContext userContext,  
-            ISupabaseStorageService supabaseStorageService,
+            IStorageService supabaseStorageService,
             IAuditLogRepository auditLogRepository
             )
         {

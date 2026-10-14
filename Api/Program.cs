@@ -1,3 +1,4 @@
+using Amazon.S3;
 using Application.Address.Commands.Delete;
 using Application.Address.Commands.Update;
 using Application.Category.Commands.Create;
@@ -37,21 +38,32 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Npgsql;
-using Supabase;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("SupabaseDBConnection");
+var connectionString = builder.Configuration.GetConnectionString("DefaultDbConnection");
 
 // Build Npgsql Data Source with Dynamic JSON enabled
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
 dataSourceBuilder.EnableDynamicJson();
 var dataSource = dataSourceBuilder.Build();
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(dataSource));
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(dataSource));
+
+// AWS S3 configuration
+var serviceUrl = builder.Configuration["Storage:ServiceUrl"];
+var accessKey = builder.Configuration["Storage:AccessKey"];
+var secretKey = builder.Configuration["Storage:SecretKey"];
+
+var s3Config = new AmazonS3Config
+{
+    ServiceURL = serviceUrl,
+    ForcePathStyle = true
+};
+
+builder.Services.AddSingleton<IAmazonS3>(new AmazonS3Client(accessKey, secretKey, s3Config));
 
 // Azure Communication Services Email configuration
 builder.Services.Configure<AzureEmailSettings>(
@@ -77,29 +89,14 @@ builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 
-// Configure Supabase Storage
-var supabaseUrl = builder.Configuration["Supabase:Url"];
-var supabaseKey = builder.Configuration["Supabase:SecretKey"];
-var supabaseOptions = new SupabaseOptions
-{
-    AutoConnectRealtime = false,
-    AutoRefreshToken = false
-};
-var supabaseClient = new Client(supabaseUrl, supabaseKey, supabaseOptions);
-await supabaseClient.InitializeAsync();
-builder.Services.AddSingleton(supabaseClient);
-
 // Configure Clerk Webhook Dispatcher
 builder.Services.AddSingleton<IClerkWebhookDispatcher, ClerkWebhookDispatcher>();
 
 // Add services
-//builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
-//builder.Services.AddScoped<ISha256HashingService, Sha256HashingService>();
-//builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<IEmailService, AzureEmailService>();
 builder.Services.AddHttpClient<IClerkSyncService, ClerkSyncService>();
-builder.Services.AddScoped<ISupabaseStorageService, SupabaseStorageService>();
+builder.Services.AddScoped<IStorageService, StorageService>();
 
 // Register Repositories
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
@@ -176,9 +173,9 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-var allowNextJsOrigin = "_allowNextJsOrigin";
 
 // CORS policy
+var allowNextJsOrigin = "_allowNextJsOrigin";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(name: allowNextJsOrigin,
