@@ -80,6 +80,7 @@ namespace Domain.Behaviors
         // Inventory
         public const string InventoryIncreased = "Inventory Increased";
         public const string InventoryDecreased = "Inventory Decreased";
+        public const string LowStockThresholdUpdated = "Low Stock Threshold Updated";
 
         // Supabase Storage
         public const string UploadUrlIssued = "Upload Url Issued";

@@ -1,6 +1,7 @@
 ﻿using Api.Extensions;
 using Application.Design.Queries.GetPagedResult;
 using Application.Inventory.Commands.AddInventory;
+using Application.Inventory.Commands.SetLowStockThreshold;
 using Application.Inventory.Queries.GetPagedResult;
 using Application.ProductVariant.Commands.Delete;
 using Domain.Entities;
@@ -50,6 +51,14 @@ namespace Api.Controllers
 
         [HttpPatch("{inventoryId:guid}/add")]
         public async Task<IActionResult> AddInventory([FromRoute] Guid inventoryId, AddInventoryCommand command, CancellationToken ct)
+        {
+            var commandWithId = command with { InventoryId = inventoryId };
+            var result = await _mediator.Send(commandWithId, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpPatch("{inventoryId:guid}")]
+        public async Task<IActionResult> UpdateLowStockThreshold([FromRoute] Guid inventoryId, SetLowStockThresholdCommand command, CancellationToken ct)
         {
             var commandWithId = command with { InventoryId = inventoryId };
             var result = await _mediator.Send(commandWithId, ct);
