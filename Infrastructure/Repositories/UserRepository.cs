@@ -96,58 +96,66 @@ namespace Infrastructure.Repositories
 
         public async Task<UserProfileDto?> GetProfileAsync(string clerkUserId, CancellationToken ct = default)
         {
-            return await _dbContext.Users
-            .AsNoTracking()
-            .Where(u => u.ClerkId == clerkUserId && u.DeletedAt == null)
-            .Select(u => new UserProfileDto
+            var trimmedClerkId = clerkUserId?.Trim();
+
+            if (string.IsNullOrEmpty(trimmedClerkId))
             {
-                Id = u.Id,
-                Email = u.Email,
-                FirstName = u.FirstName,
-                LastName = u.LastName,
-                PasswordEnabled = u.PasswordEnabled,
-                ProfileImageUrl = u.ProfileImageUrl ?? string.Empty,
-                Addresses = u.Addresses
-                    .Where(a => a.DeletedAt == null)
-                    .Select(a => new AddressDto
-                    {
-                        Id = a.Id,
-                        Label = a.Label,
-                        HouseNo = a.HouseNo,
-                        AddressLine1 = a.AddressLine1,
-                        AddressLine2 = a.AddressLine2,
-                        City = a.City,
-                        Province = a.Province,
-                        Zipcode = a.Zipcode,
-                        Country = a.Country,
-                        Type = a.Type,
-                        IsDefault = a.IsDefault,
-                        CreatedAt = a.UpdatedAt,
-                        UpdatedAt = a.UpdatedAt
-                    }).ToList(),
-                PhoneNumbers = u.PhoneNumbers
-                    .Where(p => p.DeletedAt == null)
-                    .Select(p => new PhoneNumberDto
-                    {
-                        Id = p.Id,
-                        Label = p.Label,
-                        PhoneNumber = p.PhoneNo,
-                        CountryCode = p.CountryCode,
-                        Type = p.Type,
-                        IsDefault = p.IsDefault,
-                        IsVerified = p.IsVerified,
-                        IsActive = p.IsActive,
-                        CreatedAt = p.CreatedAt,
-                        UpdatedAt = p.UpdatedAt
-                    }).ToList(),
-                ExternalAccounts = u.ExternalAccounts.Select(ea => new ExternalAccountDto
+                return null;
+            }
+
+            return await _dbContext.Users
+                .AsNoTracking()
+                .AsSplitQuery() // Prevents Cartesian explosion and INNER JOIN row elimination
+                .Where(u => u.ClerkId == trimmedClerkId && u.DeletedAt == null)
+                .Select(u => new UserProfileDto
+                {
+                    Id = u.Id,
+                    Email = u.Email,
+                    FirstName = u.FirstName,
+                    LastName = u.LastName,
+                    PasswordEnabled = u.PasswordEnabled,
+                    ProfileImageUrl = u.ProfileImageUrl ?? string.Empty,
+                    Addresses = u.Addresses
+                        .Where(a => a.DeletedAt == null)
+                        .Select(a => new AddressDto
+                        {
+                            Id = a.Id,
+                            Label = a.Label,
+                            HouseNo = a.HouseNo,
+                            AddressLine1 = a.AddressLine1,
+                            AddressLine2 = a.AddressLine2,
+                            City = a.City,
+                            Province = a.Province,
+                            Zipcode = a.Zipcode,
+                            Country = a.Country,
+                            Type = a.Type,
+                            IsDefault = a.IsDefault,
+                            CreatedAt = a.CreatedAt, // Fixed: mapped to a.CreatedAt
+                            UpdatedAt = a.UpdatedAt
+                        }).ToList(),
+                    PhoneNumbers = u.PhoneNumbers
+                        .Where(p => p.DeletedAt == null)
+                        .Select(p => new PhoneNumberDto
+                        {
+                            Id = p.Id,
+                            Label = p.Label,
+                            PhoneNumber = p.PhoneNo,
+                            CountryCode = p.CountryCode,
+                            Type = p.Type,
+                            IsDefault = p.IsDefault,
+                            IsVerified = p.IsVerified,
+                            IsActive = p.IsActive,
+                            CreatedAt = p.CreatedAt,
+                            UpdatedAt = p.UpdatedAt
+                        }).ToList(),
+                    ExternalAccounts = u.ExternalAccounts.Select(ea => new ExternalAccountDto
                     {
                         Provider = ea.Provider,
                         ProviderUserId = ea.ProviderUserId,
                         EmailAddress = ea.EmailAddress,
                     }).ToList()
-            })
-            .FirstOrDefaultAsync(ct);
+                })
+                .FirstOrDefaultAsync(ct);
         }
     }
 }
