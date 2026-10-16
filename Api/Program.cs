@@ -176,15 +176,45 @@ builder.Services.AddSwaggerGen(c =>
 
 // CORS policy
 var allowNextJsOrigin = "_allowNextJsOrigin";
+var rawOrigins = builder.Configuration["AllowedCorsOrigins"] ?? string.Empty;
+var allowedOrigins = rawOrigins
+    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+    .Select(o => o.Trim().TrimEnd('/'))
+    .ToArray();
+
+var allowVercelPreviews = builder.Configuration.GetValue<bool>("AllowVercelPreviewDomains");
+
+Console.WriteLine($"[CORS INIT] Allowed Origins: {(allowedOrigins.Any() ? string.Join(", ", allowedOrigins) : "NONE")}");
+Console.WriteLine($"[CORS INIT] Allow Vercel Previews: {allowVercelPreviews}");
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(name: allowNextJsOrigin,
         policy =>
         {
-            policy.WithOrigins("http://localhost:3000", "https://z1z00z54-44330.asse.devtunnels.ms/") 
-                .AllowAnyHeader()
-                .AllowAnyMethod()
-                .AllowCredentials();
+            policy.AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials(); // Mandatory for Clerk Bearer tokens
+
+            // 3. Use a single, unified origin evaluator 
+            policy.SetIsOriginAllowed(origin =>
+            {
+                var cleanOrigin = origin.TrimEnd('/');
+
+                // Check exact matches (e.g., http://localhost:3000)
+                if (allowedOrigins.Contains(cleanOrigin, StringComparer.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                // Check dynamic Vercel previews
+                if (allowVercelPreviews && Uri.TryCreate(cleanOrigin, UriKind.Absolute, out var uri))
+                {
+                    return uri.Host.EndsWith(".vercel.app");
+                }
+
+                return false;
+            });
         });
 });
 
