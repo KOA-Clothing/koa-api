@@ -82,6 +82,14 @@ namespace Domain.Behaviors
         public const string InventoryDecreased = "Inventory Decreased";
         public const string LowStockThresholdUpdated = "Low Stock Threshold Updated";
 
+        // Collection
+        public const string CollectionCreated = "Collection Created";
+        public const string CollectionDeleted = "Collection Deleted";
+        public const string CollectionUpdated = "Collection Updated";
+        public const string ProductDeletedFromCollection = "Product Deleted from Collection";
+        public const string ProductAddedToCollection = "Product Added to Collection";
+
+
         // Supabase Storage
         public const string UploadUrlIssued = "Upload Url Issued";
 
