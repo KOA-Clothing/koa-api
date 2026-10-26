@@ -153,5 +153,14 @@ namespace Infrastructure.Repositories
             await _dbContext.SaveChangesAsync(ct);
             return collection;
         }
+
+        public async Task<int> GetItemCountAsync(Guid collectionId, CancellationToken ct = default)
+        {
+            // Same predicate as `GetCollectionItemsAsync`: a soft-deleted product
+            // is still linked in `ProductCollections`, but it never appears in
+            // the list this count is shown next to.
+            return await _dbContext.ProductCollections
+                .CountAsync(pc => pc.CollectionId == collectionId && pc.Product.DeletedAt == null, ct);
+        }
     }
 }

@@ -13,6 +13,7 @@ using Application.Product.Commands.ToggleActiveStatus;
 using Application.Product.Commands.ToggleFeaturedstatus;
 using Application.Product.Commands.UnlinkDesign;
 using Application.Product.Commands.Update;
+using Application.Product.Queries.GetAllProducts;
 using Application.Product.Queries.GetPagedResult;
 using Application.Product.Queries.GetVariantRelatedColors;
 using Application.ProductVariant.Commands.Create;
@@ -158,6 +159,15 @@ namespace Api.Controllers
         {
             var query = new GetVariantRelatedColorsQuery(productId);
             var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        // Get all products
+        [HttpPatch("all/category/{categoryId:guid}")]
+        public async Task<IActionResult> GetAllProductsByCategory([FromRoute] Guid categoryId, CancellationToken ct)
+        {
+            var command = new GetAllProductsByCategoryQuery(categoryId);
+            var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }
     }

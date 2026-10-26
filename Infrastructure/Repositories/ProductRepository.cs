@@ -176,5 +176,13 @@ namespace Infrastructure.Repositories
             var rowsAffected = await _dbContext.SaveChangesAsync(ct);
             return rowsAffected > 0;
         }
+
+        public async Task<List<Product>> GetAllByCategoryIdAsync(Guid categoryId, CancellationToken ct = default)
+        {
+            return await _dbContext.Products
+                .Include(p => p.Category)
+                .Where(p => p.CategoryId == categoryId)
+                .ToListAsync(ct);
+        }
     }
 }

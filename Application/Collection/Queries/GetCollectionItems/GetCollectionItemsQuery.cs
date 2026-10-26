@@ -8,6 +8,6 @@ using System.Text;
 namespace Application.Collection.Queries.GetCollectionItems
 {
     public record GetCollectionItemsQuery(
-        Guid CollectionID
+        Guid CollectionId
         ) : IRequest<Result<List<CollectionItemDto>>>;
 }

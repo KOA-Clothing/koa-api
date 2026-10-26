@@ -6,6 +6,7 @@ using Application.Collection.Commands.DeleteItemFromCollection;
 using Application.Collection.Commands.ToggleCollectionActiveStatus;
 using Application.Collection.Commands.Update;
 using Application.Collection.Queries.GetAll;
+using Application.Collection.Queries.GetCollectionInfoById;
 using Application.Collection.Queries.GetCollectionItems;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -47,6 +48,14 @@ namespace Api.Controllers
         public async Task<IActionResult> GetCollectionItems([FromRoute] Guid collectionId, CancellationToken ct)
         {
             var query = new GetCollectionItemsQuery(collectionId);
+            var result = await _mediator.Send(query, ct);
+            return result.ToActionResult();
+        }
+
+        [HttpGet("{collectionId:guid}/info")]
+        public async Task<IActionResult> GetCollectionInfo([FromRoute] Guid collectionId, CancellationToken ct)
+        {
+            var query = new GetCollectionInfoByIdQuery(collectionId);
             var result = await _mediator.Send(query, ct);
             return result.ToActionResult();
         }

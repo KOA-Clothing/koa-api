@@ -31,7 +31,7 @@ namespace Application.Collection.Queries.GetCollectionItems
                 return Result<List<CollectionItemDto>>.Failure("User is not authenticated.", ErrorCodes.Unauthorized);
             }
 
-            var collectionItems = await _collectionRepository.GetCollectionItemsAsync(request.CollectionID, cancellationToken);
+            var collectionItems = await _collectionRepository.GetCollectionItemsAsync(request.CollectionId, cancellationToken);
 
             var dtos = collectionItems.Select(pc => new CollectionItemDto
             {
