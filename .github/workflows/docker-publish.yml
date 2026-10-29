@@ -34,7 +34,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./Api/Dockerfile
+          file: ./src/Api/Dockerfile
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/koa-api:${{ env.TAG_NAME }}
