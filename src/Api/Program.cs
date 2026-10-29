@@ -30,11 +30,14 @@ using Domain.Interfaces.Clerk;
 using Domain.Interfaces.Repositories;
 using FluentValidation;
 using Infrastructure.Clerk;
+using Api.Health;
+using Infrastructure.Health;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Infrastructure.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -52,6 +55,23 @@ dataSourceBuilder.EnableDynamicJson();
 var dataSource = dataSourceBuilder.Build();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(dataSource));
+
+// Typed client used by the Clerk readiness probe.
+builder.Services.AddHttpClient<ClerkHealthCheck>(client =>
+{
+    client.BaseAddress = new Uri("https://api.clerk.com/v1/");
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
+
+// Health checks: liveness is handled by the zero-predicate route below.
+// Readiness validates the database and external dependencies.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ApplicationDbContext>(
+        name: "database",
+        tags: new[] { "ready", "db" })
+    .AddCheck<ClerkHealthCheck>(
+        name: "clerk",
+        tags: new[] { "ready", "external" });
 
 // AWS S3 configuration
 var serviceUrl = builder.Configuration["Storage:ServiceUrl"];
@@ -249,6 +269,19 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Liveness: proves the ASP.NET process is running without touching dependencies.
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+// Readiness: validates dependencies tagged as "ready".
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready"),
+    ResponseWriter = HealthCheckResponse.WriteResponseAsync
+});
 
 app.MapGet("/", context =>
 {
