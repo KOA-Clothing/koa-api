@@ -1,8 +1,10 @@
-using System.Text.Json;
+
+
 using Api.Extensions;
 using Domain.Behaviors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace Api.Tests.Extensions;
 

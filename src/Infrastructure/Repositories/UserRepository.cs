@@ -4,9 +4,6 @@ using Domain.Models;
 using Domain.Models.ClerkEvents.Users;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Infrastructure.Repositories
 {

@@ -1,12 +1,8 @@
 ﻿using Domain.Entities;
 using Domain.Interfaces.Repositories;
-using Domain.Models;
 using Domain.Models.Filters;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Infrastructure.Repositories
 {
