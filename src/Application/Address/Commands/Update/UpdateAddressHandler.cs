@@ -51,6 +51,11 @@ namespace Application.Address.Commands.Update
                 return Result<UpdateAddressResponse>.Failure("Address not found.", ErrorCodes.NotFound);
             }
 
+            if (current.UserId != user.Id)
+            {
+                return Result<UpdateAddressResponse>.Failure("Address does not belong to the current user.", ErrorCodes.Unauthorized);
+            }
+
             current.Label = request.Label;
             current.HouseNo = request.HouseNo;
             current.AddressLine1 = request.AddressLine1;

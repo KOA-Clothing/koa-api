@@ -67,6 +67,11 @@ namespace Application.Inventory.Commands.AddInventory
                 CreatedAt = DateTimeOffset.UtcNow
             }, ct);
 
+            if (stockMovement == null)
+            {
+                return Result<AddInventoryResponse>.Failure("Failed to record stock movement.", ErrorCodes.OperationFailed);
+            }
+
             // Audit Logs
             var auditLogValues = JsonSerializer.Serialize(new
             {

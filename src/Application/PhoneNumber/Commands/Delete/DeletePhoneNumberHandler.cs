@@ -48,6 +48,18 @@ namespace Application.PhoneNumber.Commands.Delete
                 return Result<DeletePhoneNumberResponse>.Failure("User not found.", ErrorCodes.UserNotFound);
             }
 
+            var phoneNumber = await _phonenumberRepository.GetByIdAsync(request.PhoneNumberId, ct);
+
+            if (phoneNumber == null)
+            {
+                return Result<DeletePhoneNumberResponse>.Failure("Phone number not found.", ErrorCodes.NotFound);
+            }
+
+            if (phoneNumber.UserId != user.Id)
+            {
+                return Result<DeletePhoneNumberResponse>.Failure("Phone number does not belong to the current user.", ErrorCodes.Unauthorized);
+            }
+
             var deleted = await _phonenumberRepository.DeleteAsync(request.PhoneNumberId, ct);
 
             if (deleted == null || deleted.DeletedAt == null)

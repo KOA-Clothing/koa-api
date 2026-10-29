@@ -70,6 +70,7 @@ namespace Domain.Behaviors
         public const string DesignUnlinked = "Linked Design Removed";
 
         // Product Variant
+        public const string ProductVariantCreated = "Product Variant Created";
         public const string ProductVariantActiveStatusToggled = "Product variant Active Status Toggled";
         public const string ProductVariantDeleted = "Product Variant Deleted";
 

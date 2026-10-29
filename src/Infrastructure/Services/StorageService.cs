@@ -16,7 +16,14 @@ namespace Infrastructure.Services
         public StorageService(IAmazonS3 s3Client, IConfiguration config)
         {
             _s3Client = s3Client;
-            _serviceUrl = config["Storage:ServiceUrl"].TrimEnd('/');
+
+            var serviceUrl = config["Storage:ServiceUrl"];
+            if (string.IsNullOrWhiteSpace(serviceUrl))
+            {
+                throw new InvalidOperationException("Storage:ServiceUrl is not configured.");
+            }
+
+            _serviceUrl = serviceUrl.TrimEnd('/');
         }
 
         public Task<string> GetSignedUploadUrl(string bucketName, string filePath)

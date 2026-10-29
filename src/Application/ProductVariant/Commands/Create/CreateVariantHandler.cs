@@ -46,7 +46,7 @@ namespace Application.ProductVariant.Commands.Create
             }
 
             var existingSku = await _productVariantRepository.GetBySkuAsync(request.Sku, ct);
-            if (exitingVariant != null)
+            if (existingSku != null)
             {
                 return Result<ProductVariantDto>.Failure("Sku already exists.", ErrorCodes.Conflict);
             }
@@ -59,7 +59,7 @@ namespace Application.ProductVariant.Commands.Create
                 Size = request.Size,
                 Sku = request.Sku,
                 IsActive = false,
-                CreatedAt = DateTimeOffset.Now,
+                CreatedAt = DateTimeOffset.UtcNow,
             }, ct);
 
             if (variant == null)
@@ -79,7 +79,7 @@ namespace Application.ProductVariant.Commands.Create
             {
                 Id = Guid.NewGuid(),
                 ClerkUserId = clerkUserId,
-                Action = AuditLogActions.ProductCreated,
+                Action = AuditLogActions.ProductVariantCreated,
                 EntityId = variant.Id,
                 Values = auditLogValues,
                 Description = $"Product variant {variant.Id} created.",

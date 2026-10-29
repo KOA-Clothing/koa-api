@@ -58,7 +58,7 @@ namespace Application.Users.Commands.ChangeDefaultAddress
             var auditLogValues = JsonSerializer.Serialize(new
             {
                 UserId = user.Id,
-                previousDefaultAddressId = previousDefault.Id,
+                previousDefaultAddressId = previousDefault?.Id,
                 NewDefaultAddressId = newDefault.Id,
             });
 
@@ -76,7 +76,7 @@ namespace Application.Users.Commands.ChangeDefaultAddress
 
             return Result<ChangeDefaultAddressResponse>.Success(new ChangeDefaultAddressResponse
             {
-                AddressId = newDefault.UserId,
+                AddressId = newDefault.Id,
                 IsDefault = newDefault.IsDefault,
                 UpdatedAt = newDefault.UpdatedAt,
             });

@@ -28,6 +28,7 @@ using Domain.Configurations;
 using Domain.Interfaces;
 using Domain.Interfaces.Clerk;
 using Domain.Interfaces.Repositories;
+using FluentValidation;
 using Infrastructure.Clerk;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
@@ -148,6 +149,7 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetUp
 
 
 // Register Validators
+builder.Services.AddValidatorsFromAssembly(typeof(CreateUserCommand).Assembly);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
 builder.Services.AddControllers();
@@ -255,3 +257,6 @@ app.MapGet("/", context =>
 });
 
 app.Run();
+
+// Exposed for WebApplicationFactory-based integration tests.
+public partial class Program;

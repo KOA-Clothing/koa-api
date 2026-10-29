@@ -47,13 +47,10 @@ namespace Infrastructure.Repositories
         {
             var now = DateTimeOffset.UtcNow;
 
-            await _dbContext.Addresses
-                .Where(a => a.UserId == userId && a.DeletedAt == null && a.IsDefault)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(a => a.IsDefault, false)
-                    .SetProperty(a => a.UpdatedAt, now),
-                    ct);
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
 
+            // Claim the target first. If it does not belong to this user (or is
+            // soft-deleted), leave the existing default untouched.
             var rowsAffected = await _dbContext.Addresses
                 .Where(a => a.UserId == userId && a.Id == newDefaultAddressId && a.DeletedAt == null)
                 .ExecuteUpdateAsync(setters => setters
@@ -63,8 +60,21 @@ namespace Infrastructure.Repositories
 
             if (rowsAffected == 0)
             {
+                await transaction.RollbackAsync(ct);
                 return null;
             }
+
+            await _dbContext.Addresses
+                .Where(a => a.UserId == userId
+                    && a.Id != newDefaultAddressId
+                    && a.DeletedAt == null
+                    && a.IsDefault)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(a => a.IsDefault, false)
+                    .SetProperty(a => a.UpdatedAt, now),
+                    ct);
+
+            await transaction.CommitAsync(ct);
 
             return await _dbContext.Addresses
                 .FirstOrDefaultAsync(a => a.Id == newDefaultAddressId && a.DeletedAt == null, ct);

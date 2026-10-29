@@ -16,7 +16,7 @@ namespace Application.Storage.Queries.GetUploadUrl
 {
     public class GetUploadUrlHandler : IRequestHandler<GetUploadUrlQuery, Result<GenerateUploadUrlResponse>>
     {
-        private const string BucketName = "koa-images";
+        private const string DefaultBucketName = "koa-images";
         private readonly IStorageService _storageService;
         private readonly IConfiguration _configuration;
         private readonly IAuditLogRepository _auditLogRepository;
@@ -37,7 +37,13 @@ namespace Application.Storage.Queries.GetUploadUrl
 
         public async Task<Result<GenerateUploadUrlResponse>> Handle(GetUploadUrlQuery request, CancellationToken ct)
         {
-            var bucketName = _configuration["Storage:BucketName"] ?? BucketName;
+            var clerkUserId = _userContext.GetClerkUserId();
+            if (string.IsNullOrWhiteSpace(clerkUserId))
+                return Result<GenerateUploadUrlResponse>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
+
+            var bucketName = _configuration["Storage:BucketName"];
+            if (string.IsNullOrWhiteSpace(bucketName))
+                bucketName = DefaultBucketName;
 
             if (string.IsNullOrWhiteSpace(request.FileName))
                 return Result<GenerateUploadUrlResponse>.Failure("FileName is required.", ErrorCodes.BadRequest);
@@ -49,30 +55,43 @@ namespace Application.Storage.Queries.GetUploadUrl
             if (Array.IndexOf(allowedExtensions, extension) < 0)
                 return Result<GenerateUploadUrlResponse>.Failure("Invalid file type.", ErrorCodes.BadRequest);
 
-            // 2. Generate a unique file path to prevent overwriting existing files
+            // 2. Normalise and validate the optional folder to prevent path traversal.
+            var folder = request.Folder?.Trim().Trim('/', '\\');
+            if (!string.IsNullOrWhiteSpace(folder))
+            {
+                var segments = folder.Split('/');
+                var hasInvalidSegment = segments.Any(segment =>
+                    string.IsNullOrWhiteSpace(segment) || segment is "." or "..");
+
+                if (hasInvalidSegment || folder.Contains('\\') || folder.Contains(':'))
+                    return Result<GenerateUploadUrlResponse>.Failure("Invalid folder.", ErrorCodes.BadRequest);
+            }
+
+            // 3. Generate a unique file path to prevent overwriting existing files
             var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = string.IsNullOrWhiteSpace(request.Folder)
+            var filePath = string.IsNullOrWhiteSpace(folder)
                 ? uniqueFileName
-                : $"{request.Folder.Trim('/')}/{uniqueFileName}";
+                : $"{folder}/{uniqueFileName}";
 
-            // 3. Request the presigned URL from Supabase
-            var uploadUrl = await _storageService.GetSignedUploadUrl(BucketName, filePath);
+            // 4. Request the presigned URL from Supabase
+            var uploadUrl = await _storageService.GetSignedUploadUrl(bucketName, filePath);
 
-            // 4. Pre-compute the public URL so the frontend doesn't have to guess it
-            var publicUrl = _storageService.GetPublicUrl(BucketName, filePath);
+            // 5. Pre-compute the public URL so the frontend doesn't have to guess it
+            var publicUrl = _storageService.GetPublicUrl(bucketName, filePath);
 
             // Add a log
             var auditLogValues = JsonSerializer.Serialize(new
             {
                 BucketName = bucketName, 
                 FileName = request.FileName,
+                FilePath = filePath,
                 UploadUrl = uploadUrl,
                 PublicUrl = publicUrl,
             });
 
             await _auditLogRepository.AddAsync(new AuditLog
             {
-                ClerkUserId = _userContext.GetClerkUserId(),
+                ClerkUserId = clerkUserId,
                 Action = AuditLogActions.UploadUrlIssued,
                 Values = auditLogValues,
                 Description = $"Upload url is issued.",

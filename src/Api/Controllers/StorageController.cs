@@ -2,11 +2,13 @@
 using Application.Storage.Queries.GetUploadUrl;
 using Domain.Models.Storage;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/v1/storage")]
     public class StorageController : ControllerBase
     {

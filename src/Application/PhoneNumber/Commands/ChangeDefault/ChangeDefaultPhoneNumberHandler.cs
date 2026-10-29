@@ -52,7 +52,7 @@ namespace Application.PhoneNumber.Commands.ChangeDefault
             var auditLogValues = JsonSerializer.Serialize(new
             {
                 UserId = userId,
-                previousDefaultPhoneNumberId = previousDefault.Id,
+                previousDefaultPhoneNumberId = previousDefault?.Id,
                 NewDefaultPhoneNumberId = newDefault.Id,
             });
 
@@ -70,7 +70,7 @@ namespace Application.PhoneNumber.Commands.ChangeDefault
 
             return Result<ChangeDefaultPhoneNumberResponse>.Success(new ChangeDefaultPhoneNumberResponse
             {
-                PhoneNumberId = newDefault.UserId,
+                PhoneNumberId = newDefault.Id,
                 IsDefault = newDefault.IsDefault,
                 UpdatedAt = newDefault.UpdatedAt,
             });

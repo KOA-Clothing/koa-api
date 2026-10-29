@@ -34,7 +34,7 @@ namespace Infrastructure.Clerk
                 "user.created" or "user.updated" or "user.deleted" =>
                     JsonSerializer.Deserialize<ClerkWebhookEvent<ClerkUserPayload>>(payload, options),
 
-                "session.created" or "session.ended" or "session.revoked" or "session.removed" =>
+                "session.created" or "session.ended" or "session.pending" or "session.revoked" or "session.removed" =>
                     JsonSerializer.Deserialize<ClerkWebhookEvent<ClerkSessionPayload>>(payload, options),
 
                 _ => null // Return null for unhandled events

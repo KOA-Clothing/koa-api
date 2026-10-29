@@ -53,7 +53,12 @@ namespace Application.PhoneNumber.Commands.Update
 
             if (current == null)
             {
-                return Result<UpdatePhoneNumberResponse>.Failure("Address not found.", ErrorCodes.NotFound);
+                return Result<UpdatePhoneNumberResponse>.Failure("Phone number not found.", ErrorCodes.NotFound);
+            }
+
+            if (current.UserId != user.Id)
+            {
+                return Result<UpdatePhoneNumberResponse>.Failure("Phone number does not belong to the current user.", ErrorCodes.Unauthorized);
             }
 
             current.Label = request.Label;

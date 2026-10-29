@@ -49,6 +49,18 @@ namespace Application.Address.Commands.Delete
                 return Result<DeleteAddressResponse>.Failure("User not found.", ErrorCodes.UserNotFound);
             }
 
+            var address = await _addressRepository.GetByIdAsync(request.AddressId, ct);
+
+            if (address == null)
+            {
+                return Result<DeleteAddressResponse>.Failure("Address not found.", ErrorCodes.NotFound);
+            }
+
+            if (address.UserId != user.Id)
+            {
+                return Result<DeleteAddressResponse>.Failure("Address does not belong to the current user.", ErrorCodes.Unauthorized);
+            }
+
             var deleted = await _addressRepository.DeleteAsync(request.AddressId, ct);
 
             if (deleted == null || deleted.DeletedAt == null)
@@ -62,7 +74,7 @@ namespace Application.Address.Commands.Delete
             {
                 Id = Guid.NewGuid(),
                 UserId = user.Id,
-                Action = AuditLogActions.DefaultAddressChanged,
+                Action = AuditLogActions.AddressDeleted,
                 EntityId = deleted.Id,
                 Description = $"User {user.Email} deleted the address {deleted.Id}.",
                 IpAddress = clientIp,

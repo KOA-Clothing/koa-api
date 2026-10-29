@@ -38,15 +38,10 @@ namespace Infrastructure.Repositories
         {
             var now = DateTimeOffset.UtcNow;
 
-            // 1. Reset IsDefault to false for all existing phone numbers of this user
-            await _dbContext.PhoneNumbers
-                .Where(p => p.UserId == userId && p.DeletedAt == null && p.IsDefault)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(p => p.IsDefault, false)
-                    .SetProperty(p => p.UpdatedAt, now),
-                    ct);
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
 
-            // 2. Set IsDefault to true for the specified phone number
+            // Claim the target first. If it does not belong to this user (or is
+            // soft-deleted), leave the existing default untouched.
             var rowsAffected = await _dbContext.PhoneNumbers
                 .Where(p => p.UserId == userId && p.Id == newDefaultPhoneNumberId && p.DeletedAt == null)
                 .ExecuteUpdateAsync(setters => setters
@@ -56,10 +51,22 @@ namespace Infrastructure.Repositories
 
             if (rowsAffected == 0)
             {
+                await transaction.RollbackAsync(ct);
                 return null;
             }
 
-            // 3. Return the newly updated default entity
+            await _dbContext.PhoneNumbers
+                .Where(p => p.UserId == userId
+                    && p.Id != newDefaultPhoneNumberId
+                    && p.DeletedAt == null
+                    && p.IsDefault)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(p => p.IsDefault, false)
+                    .SetProperty(p => p.UpdatedAt, now),
+                    ct);
+
+            await transaction.CommitAsync(ct);
+
             return await _dbContext.PhoneNumbers
                 .FirstOrDefaultAsync(p => p.Id == newDefaultPhoneNumberId && p.DeletedAt == null, ct);
         }
