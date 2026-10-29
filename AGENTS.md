@@ -5,8 +5,26 @@
 - Requires the .NET 10 SDK (`net10.0`). Solution is `koa-api.slnx`; all production projects live under `src/`.
 - `dotnet build` (repo root, builds all projects) or `dotnet build src/Api/Api.csproj` (Api references the rest). Build succeeds, but the codebase currently emits ~90 nullable (`CS8618`/`CS8602`/etc.) warnings — do not treat "0 warnings" as the baseline.
 - `dotnet run --project src/Api` → `http://localhost:5261` (default `http` launch profile in `src/Api/Properties/launchSettings.json`).
-- No test projects yet, so `dotnet test` is a no-op. Also no `.editorconfig`, `global.json`, `Directory.Packages.props`, or dotnet-tool manifest — package versions are pinned inline in each `.csproj`.
-- CI: `.github/workflows/docker-publish.yml` builds the Docker image and pushes it to Docker Hub (repo `koa-api`) on push to `main` and `dev`, using `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` repo secrets. The image push triggers the Render deploy hook. No other pipelines.
+- Tests: xUnit v3 on Microsoft Testing Platform. `global.json` opts into MTP, so run `dotnet test` from the repo root (otherwise .NET 10 rejects the VSTest target). `dotnet test koa-api.slnx -c Release` runs every test project; CI uses this exact command. Focused run: `dotnet test --project tests/Application.Tests/Application.Tests.csproj --no-build --filter-class "*CreateAddressHandlerTests*"`.
+- Package versions are pinned inline in each `.csproj`; there is no `.editorconfig`, `Directory.Packages.props`, or dotnet-tool manifest.
+- CI: `.github/workflows/docker-publish.yml` has a `test` job (`dotnet test koa-api.slnx --configuration Release`) that gates `build-and-deploy` on pushes to `main`/`dev`; PRs to those branches run tests only. On push, the image is pushed to Docker Hub (repo `koa-api`) via `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`, then the Render deploy hook is called.
+
+## Tests
+
+- Three test projects under `tests/`, all in `koa-api.slnx`: `Application.Tests` (handlers, validators, Clerk events), `Infrastructure.Tests` (services + repositories), `Api.Tests` (result mapping, controller authorization, real `WebApplicationFactory` smoke).
+- Shared fixtures/builders/fakes live in `tests/TestSupport` (`Builders/`, `Fakes/`, `TestConfiguration`, `StubHttpMessageHandler`). It is a library, not a test project; add reusable test data there.
+- xUnit v3 test projects are executables. `tests/TestProject.props` sets `OutputType=Exe`, `IsTestProject=true`, global `Xunit`/`AwesomeAssertions`/`Moq` usings, and the test package versions. Do not add `Microsoft.NET.Test.Sdk`.
+- PostgreSQL integration tests use Testcontainers (`postgres:17-alpine`); Docker must be running. They create the schema with `EnsureCreated` (not migrations) and run in the `postgres` collection. API smoke tests instead run the real migrations + role seeding in a container.
+- `Api.Tests/Smoke/ApiFactory` sets `ConnectionStrings__DefaultDbConnection` and other required config as environment variables before `WebApplicationFactory` starts, because `Program.cs` reads the DB connection before the host is built. `Program` exposes `public partial class Program` for this.
+- Test namespaces in the `Address`, `PhoneNumber`, `Inventory`, and `ProductVariant` folders use `Koa.Tests.*`, not `Application.Tests.*`: nesting under `Application` makes unqualified `Address`/`ProductVariant` resolve to the sibling Application namespaces instead of the entity types.
+
+## Recent Hardening (keep these behaviors)
+
+- Address/phone update/delete handlers enforce ownership (no IDOR); delete returns `NotFound` for missing rows.
+- Change-default address/phone is transactional: it claims the target first, returns the entity ID (not the user ID), and leaves the previous default untouched when the target is invalid.
+- Storage upload URLs require auth, validate the folder against path traversal, use `Storage:BucketName` with a `koa-images` fallback, and audit `FilePath`.
+- Variant creation rejects duplicate SKUs even when the combination is new and audits `ProductVariantCreated`; inventory add returns `OperationFailed` if stock-movement creation fails.
+- Clerk webhook dispatch maps `session.pending`.
 
 ## Docker
 
@@ -49,12 +67,12 @@ Controller → IMediator.Send(...) → Handler → Result<T> → result.ToAction
 ## MediatR & Validation Gotchas
 
 - `Program.cs` repeats `AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(SomeHandler).Assembly))` ~25 times, but every command/query/notification handler lives in the single `Application` assembly. Any one line discovers them all, so you do **not** need a new registration line for a new handler in Application (Clerk notification handlers included). Add one only if handlers ever move to another assembly.
-- `ValidationBehavior<,>` is registered, but **validators are never registered** (`AddValidatorsFromAssembly` is absent despite the `FluentValidation.DependencyInjectionExtensions` reference). `IValidator<TRequest>` resolves to an empty set, so all `AbstractValidator`s are effectively dead until validator registration is wired up in `src/Api/Program.cs`.
+- `ValidationBehavior<,>` is registered, and validators are loaded with `AddValidatorsFromAssembly(typeof(CreateUserCommand).Assembly)` in `Program.cs`. Put new `AbstractValidator<T>` classes in the Application assembly; no extra DI registration line is needed.
 
 ## Auth
 
 - Clerk issues the JWTs; validated as JWT Bearer (`Clerk:Authority`, audience not validated).
-- Class-level `[Authorize]` on most controllers; admin-only controllers use `[Authorize(Roles = "admin")]` (Categories, Colors, Designs, Inventory). `StorageController` and `ClerkWebhookController` have no `[Authorize]`.
+- Class-level `[Authorize]` on most controllers; admin-only controllers use `[Authorize(Roles = "admin")]` (Categories, Colors, Designs, Inventory). `StorageController` is authenticated; only `ClerkWebhookController` is anonymous because it is Svix-verified.
 - Startup seeds roles: `Admin`, `Owner`, `Moderator`, `Customer`.
 - Clerk webhook: `POST /api/webhooks/clerk` (note: **not** under `api/v1`). Svix-verified, then fire-and-forget via `Task.Run` + a fresh DI scope + `mediator.Publish(...)` so the request returns `200` immediately.
 
@@ -69,10 +87,6 @@ Controller → IMediator.Send(...) → Handler → Result<T> → result.ToAction
 ## IUserContext
 
 - `IUserContext.GetUserId()` resolves the user row with a **synchronous** `.GetAwaiter().GetResult()` DB call (sync-over-async) and is injected into most handlers. Prefer `GetClerkUserId()`/`GetUserEmail()` when you only need claim data and want to avoid the blocking DB hit.
-
-## Dead / Inactive Code (do not assume it is wired)
-
-- `IPasswordHasher`/`PasswordHasher`, `ISha256HashingService`/`Sha256HashingService`, and `ITokenService`/`TokenService` exist, but their DI registrations are commented out in `Program.cs` and nothing in Application uses them (Clerk handles auth).
 
 ## External Services
 
