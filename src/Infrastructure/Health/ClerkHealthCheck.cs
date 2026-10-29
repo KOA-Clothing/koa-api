@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using System.Net.Http;
@@ -5,18 +6,27 @@ using System.Net.Http;
 namespace Infrastructure.Health;
 
 /// <summary>
-/// Readiness check for Clerk. It first validates required configuration and
-/// then performs a lightweight HTTP probe against Clerk's health endpoint.
+/// Readiness check for Clerk. It first validates required configuration on every
+/// poll, then caches the external HTTP probe result for 60 seconds to avoid
+/// rate-limiting by the SaaS provider.
 /// </summary>
 public sealed class ClerkHealthCheck : IHealthCheck
 {
+    private const string CacheKey = "clerk-health-check-result";
+    private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(60);
+
     private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
+    private readonly IMemoryCache _cache;
 
-    public ClerkHealthCheck(IConfiguration configuration, HttpClient httpClient)
+    public ClerkHealthCheck(
+        IConfiguration configuration,
+        HttpClient httpClient,
+        IMemoryCache cache)
     {
         _configuration = configuration;
         _httpClient = httpClient;
+        _cache = cache;
     }
 
     public async Task<HealthCheckResult> CheckHealthAsync(
@@ -36,22 +46,28 @@ public sealed class ClerkHealthCheck : IHealthCheck
             return HealthCheckResult.Unhealthy("Clerk:SecretKey is not configured.");
         }
 
+        if (_cache.TryGetValue(CacheKey, out var cached) && cached is HealthCheckResult cachedResult)
+        {
+            return cachedResult;
+        }
+
+        HealthCheckResult result;
+
         try
         {
             using var response = await _httpClient.GetAsync("health", cancellationToken);
 
-            if (response.IsSuccessStatusCode)
-            {
-                return HealthCheckResult.Healthy(
-                    $"Clerk responded with {(int)response.StatusCode}.");
-            }
-
-            return HealthCheckResult.Unhealthy(
-                $"Clerk returned {(int)response.StatusCode} {response.ReasonPhrase}.");
+            result = response.IsSuccessStatusCode
+                ? HealthCheckResult.Healthy($"Clerk responded with {(int)response.StatusCode}.")
+                : HealthCheckResult.Unhealthy(
+                    $"Clerk returned {(int)response.StatusCode} {response.ReasonPhrase}.");
         }
         catch (Exception ex)
         {
-            return HealthCheckResult.Unhealthy("Clerk health check failed.", ex);
+            result = HealthCheckResult.Unhealthy("Clerk health check failed.", ex);
         }
+
+        _cache.Set(CacheKey, result, CacheDuration);
+        return result;
     }
 }

@@ -63,16 +63,6 @@ builder.Services.AddHttpClient<ClerkHealthCheck>(client =>
     client.Timeout = TimeSpan.FromSeconds(5);
 });
 
-// Health checks: liveness is handled by the zero-predicate route below.
-// Readiness validates the database and external dependencies.
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<ApplicationDbContext>(
-        name: "database",
-        tags: new[] { "ready", "db" })
-    .AddCheck<ClerkHealthCheck>(
-        name: "clerk",
-        tags: new[] { "ready", "external" });
-
 // AWS S3 configuration
 var serviceUrl = builder.Configuration["Storage:ServiceUrl"];
 var accessKey = builder.Configuration["Storage:AccessKey"];
@@ -81,10 +71,35 @@ var secretKey = builder.Configuration["Storage:SecretKey"];
 var s3Config = new AmazonS3Config
 {
     ServiceURL = serviceUrl,
-    ForcePathStyle = true
+    ForcePathStyle = true,
+    Timeout = TimeSpan.FromSeconds(3)
 };
 
 builder.Services.AddSingleton<IAmazonS3>(new AmazonS3Client(accessKey, secretKey, s3Config));
+
+// In-memory cache backs the Clerk health-check result.
+builder.Services.AddMemoryCache();
+
+// Health checks: liveness is handled by the zero-predicate route below.
+// Readiness validates the database and external dependencies.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ApplicationDbContext>(
+        name: "database",
+        tags: new[] { "ready", "db" })
+    .AddCheck<ClerkHealthCheck>(
+        name: "clerk",
+        tags: new[] { "ready", "external" })
+    .AddS3(
+        options =>
+        {
+            options.AccessKey = accessKey;
+            options.SecretKey = secretKey;
+            options.BucketName = builder.Configuration["Storage:BucketName"] ?? "koa-images";
+            options.S3Config = s3Config;
+        },
+        name: "s3",
+        tags: new[] { "ready", "external" },
+        timeout: TimeSpan.FromSeconds(3));
 
 // Azure Communication Services Email configuration
 builder.Services.Configure<AzureEmailSettings>(
@@ -135,38 +150,8 @@ builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<ICollectionRepository, CollectionRepository>();
 
-// Add MediatR registration
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateUserCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateUserCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteUserCommand).Assembly));
-
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateSessionCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(EndSessionCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PendingSessionCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RemoveSessionCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(RevokeSessionCommand).Assembly));
-
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetProfileQuery).Assembly));
-
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateAddressCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdateAddressCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeleteAddressCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ChangeDefaultAddressCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAllAddressesQuery).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAddressByIdQuery).Assembly));
-
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreatePhoneNumberCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UpdatePhoneNumberCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DeletePhoneNumberCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ChangeDefaultPhoneNumberCommand).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetAllPhoneNumbersQuery).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPhoneNumberByIdQuery).Assembly));
-
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetPagedCategoriesQuery).Assembly));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateCategoryCommand).Assembly));
-
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GetUploadUrlQuery).Assembly));
-
+// Add MediatR registration. A single assembly scan discovers all handlers.
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Application.Users.Events.CreateUser.CreateUserCommand).Assembly));
 
 // Register Validators
 builder.Services.AddValidatorsFromAssembly(typeof(CreateUserCommand).Assembly);
