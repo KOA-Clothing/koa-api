@@ -99,7 +99,7 @@ namespace Application.PhoneNumber.Commands.Update
                 Id = updated.Id,
                 Label = updated.Label,
                 PhoneNumber = updated.PhoneNo,
-                CountryCode = updated.CountryCode,
+                CountryCode = updated.CountryCode ?? "+94",
                 Type = updated.Type,
                 IsActive = updated.IsActive,
                 IsDefault = updated.IsDefault,

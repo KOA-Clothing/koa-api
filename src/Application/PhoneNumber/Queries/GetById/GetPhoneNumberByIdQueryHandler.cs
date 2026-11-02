@@ -49,7 +49,7 @@ namespace Application.PhoneNumber.Queries.GetById
             {
                 Id = phoneNumber.Id,
                 PhoneNumber = phoneNumber.PhoneNo,
-                CountryCode = phoneNumber.CountryCode,
+                CountryCode = phoneNumber.CountryCode ?? "+94",
                 Type = phoneNumber.Type,
                 IsDefault = phoneNumber.IsDefault,
                 IsVerified = phoneNumber.IsVerified,

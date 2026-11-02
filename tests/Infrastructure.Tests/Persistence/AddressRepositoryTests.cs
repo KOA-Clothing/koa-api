@@ -29,7 +29,7 @@ public class AddressRepositoryTests
                 .WithLabel("Home")
                 .Build();
 
-            var added = await new AddressRepository(seed).AddAsync(address);
+            var added = await new AddressRepository(seed).AddAsync(address, TestContext.Current.CancellationToken);
             added.Should().NotBeNull();
 
             userId = user.Id;
@@ -39,14 +39,14 @@ public class AddressRepositoryTests
         await using var db = _fixture.CreateContext();
         var repository = new AddressRepository(db);
 
-        var loaded = await repository.GetByIdAsync(addressId);
+        var loaded = await repository.GetByIdAsync(addressId, TestContext.Current.CancellationToken);
         loaded.Should().NotBeNull();
         loaded!.Label.Should().Be("Home");
 
-        var all = await repository.GetAllAsync(userId);
+        var all = await repository.GetAllAsync(userId, TestContext.Current.CancellationToken);
         all.Should().ContainSingle(a => a.Id == addressId);
 
-        (await repository.GetCountAsync(userId)).Should().Be(1);
+        (await repository.GetCountAsync(userId, TestContext.Current.CancellationToken)).Should().Be(1);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class AddressRepositoryTests
             var other = new AddressBuilder().WithOwner(userB.Id).WithLabel("Home").AsDefault().Build();
 
             seed.Addresses.AddRange(first, second, other);
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             userAId = userA.Id;
             userBId = userB.Id;
@@ -80,7 +80,7 @@ public class AddressRepositoryTests
         Address? changed;
         await using (var db = _fixture.CreateContext())
         {
-            changed = await new AddressRepository(db).ChangeDefaultAsync(userAId, secondAddressId);
+            changed = await new AddressRepository(db).ChangeDefaultAsync(userAId, secondAddressId, TestContext.Current.CancellationToken);
         }
 
         changed.Should().NotBeNull();
@@ -89,13 +89,13 @@ public class AddressRepositoryTests
 
         await using var verify = _fixture.CreateContext();
 
-        (await verify.Addresses.SingleAsync(a => a.Id == firstAddressId))
+        (await verify.Addresses.SingleAsync(a => a.Id == firstAddressId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeFalse();
-        (await verify.Addresses.SingleAsync(a => a.Id == secondAddressId))
+        (await verify.Addresses.SingleAsync(a => a.Id == secondAddressId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeTrue();
-        (await verify.Addresses.SingleAsync(a => a.Id == otherUsersAddressId))
+        (await verify.Addresses.SingleAsync(a => a.Id == otherUsersAddressId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeTrue();
-        (await new AddressRepository(verify).GetDefaultAsync(userBId))!
+        (await new AddressRepository(verify).GetDefaultAsync(userBId, TestContext.Current.CancellationToken))!
             .Id.Should().Be(otherUsersAddressId);
     }
 
@@ -115,7 +115,7 @@ public class AddressRepositoryTests
             var otherUsersAddress = new AddressBuilder().WithOwner(userB.Id).Build();
 
             seed.Addresses.AddRange(currentDefault, otherUsersAddress);
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             userAId = userA.Id;
             currentDefaultId = currentDefault.Id;
@@ -124,17 +124,17 @@ public class AddressRepositoryTests
 
         await using (var db = _fixture.CreateContext())
         {
-            var result = await new AddressRepository(db).ChangeDefaultAsync(userAId, otherUsersAddressId);
+            var result = await new AddressRepository(db).ChangeDefaultAsync(userAId, otherUsersAddressId, TestContext.Current.CancellationToken);
             result.Should().BeNull();
         }
 
         await using var verify = _fixture.CreateContext();
         var repository = new AddressRepository(verify);
 
-        (await repository.GetDefaultAsync(userAId))!.Id.Should().Be(currentDefaultId);
-        (await verify.Addresses.SingleAsync(a => a.Id == currentDefaultId))
+        (await repository.GetDefaultAsync(userAId, TestContext.Current.CancellationToken))!.Id.Should().Be(currentDefaultId);
+        (await verify.Addresses.SingleAsync(a => a.Id == currentDefaultId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeTrue();
-        (await verify.Addresses.SingleAsync(a => a.Id == otherUsersAddressId))
+        (await verify.Addresses.SingleAsync(a => a.Id == otherUsersAddressId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeFalse();
     }
 
@@ -150,12 +150,12 @@ public class AddressRepositoryTests
             var address = new AddressBuilder().WithOwner(user.Id).Build();
 
             seed.Addresses.Add(address);
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             userId = user.Id;
             addressId = address.Id;
 
-            var deleted = await new AddressRepository(seed).DeleteAsync(addressId);
+            var deleted = await new AddressRepository(seed).DeleteAsync(addressId, TestContext.Current.CancellationToken);
             deleted.Should().NotBeNull();
             deleted!.DeletedAt.Should().NotBeNull();
         }
@@ -163,10 +163,10 @@ public class AddressRepositoryTests
         await using var db = _fixture.CreateContext();
         var repository = new AddressRepository(db);
 
-        (await repository.GetByIdAsync(addressId)).Should().BeNull();
-        (await repository.GetAllAsync(userId)).Should().BeEmpty();
+        (await repository.GetByIdAsync(addressId, TestContext.Current.CancellationToken)).Should().BeNull();
+        (await repository.GetAllAsync(userId, TestContext.Current.CancellationToken)).Should().BeEmpty();
 
-        var row = await db.Addresses.IgnoreQueryFilters().SingleAsync(a => a.Id == addressId);
+        var row = await db.Addresses.IgnoreQueryFilters().SingleAsync(a => a.Id == addressId, cancellationToken: TestContext.Current.CancellationToken);
         row.DeletedAt.Should().NotBeNull();
     }
 
@@ -179,11 +179,11 @@ public class AddressRepositoryTests
         {
             var user = await PostgresTestData.SeedUserAsync(seed);
             seed.Addresses.Add(new AddressBuilder().WithOwner(user.Id).Build());
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
             userId = user.Id;
         }
 
         await using var db = _fixture.CreateContext();
-        (await new AddressRepository(db).GetDefaultAsync(userId)).Should().BeNull();
+        (await new AddressRepository(db).GetDefaultAsync(userId, TestContext.Current.CancellationToken)).Should().BeNull();
     }
 }

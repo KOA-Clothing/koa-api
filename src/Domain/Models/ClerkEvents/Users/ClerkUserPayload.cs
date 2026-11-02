@@ -9,7 +9,7 @@ namespace Domain.Models.ClerkEvents.Users
     public class ClerkUserPayload
     {
         [JsonPropertyName("id")]
-        public string Id { get; set; } = string.Empty;
+        public required string Id { get; set; }
 
         [JsonPropertyName("first_name")]
         public string? FirstName { get; set; }
@@ -42,15 +42,15 @@ namespace Domain.Models.ClerkEvents.Users
     public class ClerkExternalAccount
     {
         [JsonPropertyName("id")]
-        public string Id { get; set; }
+        public required string Id { get; set; }
 
         [JsonPropertyName("provider")]
         public SsoProvider Provider { get; set; }
 
         [JsonPropertyName("provider_user_id")]
-        public string ProviderUserId { get; set; }
+        public required string ProviderUserId { get; set; }
 
         [JsonPropertyName("email_address")]
-        public string EmailAddress { get; set; }
+        public required string EmailAddress { get; set; }
     }
 }

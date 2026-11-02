@@ -16,7 +16,7 @@ namespace Domain.Entities
         [Required]
         [StringLength(100)]
         [Column("name")]
-        public string Name { get; set; } = string.Empty;
+        public required string Name { get; set; }
 
         [StringLength(6)]
         [Column("hex_code", TypeName = "char(6)")]

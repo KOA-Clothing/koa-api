@@ -7,7 +7,7 @@ namespace Domain.Models
     public class ProductVariantsCollectionDto
     {
         public Guid Id { get; set; } // Product Id
-        public string Name { get; set; } // Product Name
+        public required string Name { get; set; } // Product Name
         public List<ProductVariantDto> Variants { get; set; } = new List<ProductVariantDto>();
     }
 }

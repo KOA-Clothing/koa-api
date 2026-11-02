@@ -8,8 +8,8 @@ namespace Domain.Models
     public class PhoneNumberDto
     {
         public Guid Id { get; set; }
-        public string Label { get; set; }
-        public string PhoneNumber { get; set; }
+        public required string Label { get; set; }
+        public required string PhoneNumber { get; set; }
         public string? CountryCode { get; set; }
         public PhoneNumberType Type { get; set; }
         public bool IsDefault { get; set; }

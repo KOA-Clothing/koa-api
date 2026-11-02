@@ -105,6 +105,15 @@ namespace Application.Product.Commands.Create
                 Description = product.Description,
                 SizeGuide = product.SizeGuide,
                 CostPrice = product.CostPrice,
+                Designs = product.ProductDesigns.Select(pd => new DesignDto
+                {
+                    Id = pd.Design.Id,
+                    Name = pd.Design.Name,
+                    Description = pd.Design.Description,
+                    IsActive = pd.Design.IsActive,
+                    CreatedAt = pd.Design.CreatedAt,
+                    UpdatedAt = pd.Design.UpdatedAt
+                }).ToList(),
                 SellingPrice = product.SellingPrice,
                 Material = product.Material,
                 CareInstructions = product.CareInstructions,

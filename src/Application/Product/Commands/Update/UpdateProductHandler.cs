@@ -93,6 +93,15 @@ namespace Application.Product.Commands.Update
                 CostPrice = updated.CostPrice,
                 SellingPrice = updated.SellingPrice,
                 Material = updated.Material,
+                Designs = updated.ProductDesigns.Select(pd => new DesignDto
+                {
+                    Id = pd.Design.Id,
+                    Name = pd.Design.Name,
+                    Description = pd.Design.Description,
+                    IsActive = pd.Design.IsActive,
+                    CreatedAt = pd.Design.CreatedAt,
+                    UpdatedAt = pd.Design.UpdatedAt
+                }).ToList(),
                 CareInstructions = updated.CareInstructions,
                 DiscountPercentage = updated.DiscountPercentage,
                 MetaDescription = updated.MetaDescription,

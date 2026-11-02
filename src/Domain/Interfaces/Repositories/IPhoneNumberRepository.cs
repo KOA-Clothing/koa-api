@@ -7,7 +7,7 @@ namespace Domain.Interfaces.Repositories
 {
     public interface IPhoneNumberRepository
     {
-        Task<List<PhoneNumber?>> GetAllAsync(Guid userId, CancellationToken ct = default);
+        Task<List<PhoneNumber>> GetAllAsync(Guid userId, CancellationToken ct = default);
         Task<PhoneNumber?> GetByIdAsync(Guid addressId, CancellationToken ct = default);
         Task<PhoneNumber?> AddAsync(PhoneNumber newNumber, CancellationToken ct = default);
         Task<int> GetCountAsync(Guid userId, CancellationToken ct = default);

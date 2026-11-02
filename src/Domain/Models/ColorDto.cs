@@ -7,7 +7,7 @@ namespace Domain.Models
     public class ColorDto
     {
         public Guid Id { get; set; }
-        public string Name { get; set; }
+        public required string Name { get; set; }
         public string? HexCode { get; set; }
         public string? SwatchImageUrl { get; set; }
         public bool IsActive { get; set; }

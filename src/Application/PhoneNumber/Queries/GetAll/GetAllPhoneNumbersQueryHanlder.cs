@@ -52,7 +52,7 @@ namespace Application.PhoneNumber.Queries.GetAll
                 Id = pn.Id,
                 Label = pn.Label,
                 PhoneNumber = pn.PhoneNo,
-                CountryCode = pn.CountryCode,
+                CountryCode = pn.CountryCode ?? "+94",
                 Type = pn.Type,
                 IsDefault = pn.IsDefault,
                 IsVerified = pn.IsVerified,

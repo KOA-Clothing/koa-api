@@ -10,11 +10,11 @@ namespace Domain.Models
         public Guid Id { get; set; }
         public Guid? UserId { get; set; }
         public string? ClerkUserId { get; set; }
-        public string Email { get; set; }
-        public string Action { get; set; }
+        public required string Email { get; set; }
+        public required string Action { get; set; }
         public JsonNode? Values { get; set; }
-        public string Description { get; set; }
-        public string IpAddress { get; set; }
+        public required string Description { get; set; }
+        public required string IpAddress { get; set; }
         public DateTimeOffset CreatedAt { get; set; }
     }
 }

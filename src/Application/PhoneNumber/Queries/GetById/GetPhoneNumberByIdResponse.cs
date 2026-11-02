@@ -8,8 +8,8 @@ namespace Application.PhoneNumber.Queries.GetById
     public class GetPhoneNumberByIdResponse
     {
         public Guid Id { get; set; }
-        public string PhoneNumber { get; set; }
-        public string CountryCode { get; set; }
+        public required string PhoneNumber { get; set; }
+        public required string CountryCode { get; set; }
         public PhoneNumberType Type { get; set; }
         public bool IsDefault { get; set; }
         public bool IsVerified { get; set; }

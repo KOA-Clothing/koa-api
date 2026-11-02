@@ -52,25 +52,25 @@ public class StorageServiceTests
         _s3.Setup(x => x.DeleteObjectAsync(It.IsAny<DeleteObjectRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new DeleteObjectResponse());
 
-        await service.DeleteImageAsync("https://storage.local/bucket/folder/file%20name.png");
+        await service.DeleteImageAsync("https://storage.local/bucket/folder/file%20name.png", TestContext.Current.CancellationToken);
 
         _s3.Verify(x => x.DeleteObjectAsync(It.Is<DeleteObjectRequest>(r =>
             r.BucketName == "bucket" &&
-            r.Key == "folder/file name.png"), It.IsAny<CancellationToken>()), Times.Once);
+            r.Key == "folder/file name.png"), TestContext.Current.CancellationToken), Times.Once);
     }
 
     [Fact]
     public async Task Delete_image_with_empty_url_does_nothing()
     {
-        await Create().DeleteImageAsync(" ");
+        await Create().DeleteImageAsync(" ", TestContext.Current.CancellationToken);
 
-        _s3.Verify(x => x.DeleteObjectAsync(It.IsAny<DeleteObjectRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _s3.Verify(x => x.DeleteObjectAsync(It.IsAny<DeleteObjectRequest>(), TestContext.Current.CancellationToken), Times.Never);
     }
 
     [Fact]
     public async Task Delete_image_rejects_urls_without_a_key()
     {
-        var act = () => Create().DeleteImageAsync("https://storage.local/bucket");
+        var act = () => Create().DeleteImageAsync("https://storage.local/bucket", TestContext.Current.CancellationToken);
 
         await act.Should().ThrowAsync<ArgumentException>();
     }

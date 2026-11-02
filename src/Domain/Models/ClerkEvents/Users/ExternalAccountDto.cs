@@ -12,7 +12,7 @@ namespace Domain.Models.ClerkEvents.Users
         public SsoProvider Provider { get; set; }
 
         //[JsonPropertyName("provider_user_id")]
-        public string ProviderUserId { get; set; }
+        public required string ProviderUserId { get; set; }
 
         //[JsonPropertyName("email_address")]
         public string? EmailAddress { get; set; }

@@ -21,17 +21,17 @@ namespace Domain.Entities
         [Required]
         [StringLength(100)]
         [Column("label")]
-        public string Label { get; set; }
+        public required string Label { get; set; }
 
         [Required]
         [StringLength(20)]
         [Column("house_no")]
-        public string HouseNo { get; set; } = string.Empty;
+        public required string HouseNo { get; set; }
 
         [Required]
         [StringLength(255)]
         [Column("address_line1")]
-        public string AddressLine1 { get; set; } = string.Empty;
+        public required string AddressLine1 { get; set; }
 
         [StringLength(255)]
         [Column("address_line2")]
@@ -40,17 +40,17 @@ namespace Domain.Entities
         [Required]
         [StringLength(100)]
         [Column("city")]
-        public string City { get; set; } = string.Empty;
+        public required string City { get; set; }
 
         [Required]
         [StringLength(100)]
         [Column("province")]
-        public string Province { get; set; } = string.Empty;
+        public required string Province { get; set; }
 
         [Required]
         [StringLength(20)]
         [Column("zipcode")]
-        public string Zipcode { get; set; } = string.Empty;
+        public required string Zipcode { get; set; }
 
         [Required]
         [StringLength(100)]

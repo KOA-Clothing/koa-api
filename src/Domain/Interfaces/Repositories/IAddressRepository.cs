@@ -7,7 +7,7 @@ namespace Domain.Interfaces.Repositories
 {
     public interface IAddressRepository
     {
-        Task<List<Address?>> GetAllAsync(Guid userId, CancellationToken ct = default);
+        Task<List<Address>> GetAllAsync(Guid userId, CancellationToken ct = default);
         Task<Address?> GetByIdAsync(Guid addressId, CancellationToken ct = default);
         Task<Address?> AddAsync(Address address, CancellationToken ct = default);
         Task<int> GetCountAsync(Guid userId, CancellationToken ct = default);

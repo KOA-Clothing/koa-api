@@ -29,7 +29,7 @@ public class PhoneNumberRepositoryTests
                 .WithNumber($"77{Guid.NewGuid():N}"[..9])
                 .Build();
 
-            var added = await new PhoneNumberRepository(seed).AddAsync(phoneNumber);
+            var added = await new PhoneNumberRepository(seed).AddAsync(phoneNumber, TestContext.Current.CancellationToken);
             added.Should().NotBeNull();
 
             userId = user.Id;
@@ -39,13 +39,13 @@ public class PhoneNumberRepositoryTests
         await using var db = _fixture.CreateContext();
         var repository = new PhoneNumberRepository(db);
 
-        var loaded = await repository.GetByIdAsync(phoneNumberId);
+        var loaded = await repository.GetByIdAsync(phoneNumberId, TestContext.Current.CancellationToken);
         loaded.Should().NotBeNull();
 
-        var all = await repository.GetAllAsync(userId);
+        var all = await repository.GetAllAsync(userId, TestContext.Current.CancellationToken);
         all.Should().ContainSingle(p => p.Id == phoneNumberId);
 
-        (await repository.GetCountAsync(userId)).Should().Be(1);
+        (await repository.GetCountAsync(userId, TestContext.Current.CancellationToken)).Should().Be(1);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class PhoneNumberRepositoryTests
                 .Build();
 
             seed.PhoneNumbers.AddRange(first, second, other);
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             userAId = userA.Id;
             userBId = userB.Id;
@@ -90,7 +90,7 @@ public class PhoneNumberRepositoryTests
         PhoneNumber? changed;
         await using (var db = _fixture.CreateContext())
         {
-            changed = await new PhoneNumberRepository(db).ChangeDefaultAsync(userAId, secondPhoneNumberId);
+            changed = await new PhoneNumberRepository(db).ChangeDefaultAsync(userAId, secondPhoneNumberId, TestContext.Current.CancellationToken);
         }
 
         changed.Should().NotBeNull();
@@ -99,13 +99,13 @@ public class PhoneNumberRepositoryTests
 
         await using var verify = _fixture.CreateContext();
 
-        (await verify.PhoneNumbers.SingleAsync(p => p.Id == firstPhoneNumberId))
+        (await verify.PhoneNumbers.SingleAsync(p => p.Id == firstPhoneNumberId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeFalse();
-        (await verify.PhoneNumbers.SingleAsync(p => p.Id == secondPhoneNumberId))
+        (await verify.PhoneNumbers.SingleAsync(p => p.Id == secondPhoneNumberId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeTrue();
-        (await verify.PhoneNumbers.SingleAsync(p => p.Id == otherUsersPhoneNumberId))
+        (await verify.PhoneNumbers.SingleAsync(p => p.Id == otherUsersPhoneNumberId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeTrue();
-        (await new PhoneNumberRepository(verify).GetDefaultAsync(userBId))!
+        (await new PhoneNumberRepository(verify).GetDefaultAsync(userBId, TestContext.Current.CancellationToken))!
             .Id.Should().Be(otherUsersPhoneNumberId);
     }
 
@@ -132,7 +132,7 @@ public class PhoneNumberRepositoryTests
                 .Build();
 
             seed.PhoneNumbers.AddRange(currentDefault, otherUsersPhoneNumber);
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             userAId = userA.Id;
             currentDefaultId = currentDefault.Id;
@@ -141,17 +141,17 @@ public class PhoneNumberRepositoryTests
 
         await using (var db = _fixture.CreateContext())
         {
-            var result = await new PhoneNumberRepository(db).ChangeDefaultAsync(userAId, otherUsersPhoneNumberId);
+            var result = await new PhoneNumberRepository(db).ChangeDefaultAsync(userAId, otherUsersPhoneNumberId, TestContext.Current.CancellationToken);
             result.Should().BeNull();
         }
 
         await using var verify = _fixture.CreateContext();
         var repository = new PhoneNumberRepository(verify);
 
-        (await repository.GetDefaultAsync(userAId))!.Id.Should().Be(currentDefaultId);
-        (await verify.PhoneNumbers.SingleAsync(p => p.Id == currentDefaultId))
+        (await repository.GetDefaultAsync(userAId, TestContext.Current.CancellationToken))!.Id.Should().Be(currentDefaultId);
+        (await verify.PhoneNumbers.SingleAsync(p => p.Id == currentDefaultId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeTrue();
-        (await verify.PhoneNumbers.SingleAsync(p => p.Id == otherUsersPhoneNumberId))
+        (await verify.PhoneNumbers.SingleAsync(p => p.Id == otherUsersPhoneNumberId, cancellationToken: TestContext.Current.CancellationToken))
             .IsDefault.Should().BeFalse();
     }
 
@@ -170,12 +170,12 @@ public class PhoneNumberRepositoryTests
                 .Build();
 
             seed.PhoneNumbers.Add(phoneNumber);
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             userId = user.Id;
             phoneNumberId = phoneNumber.Id;
 
-            var deleted = await new PhoneNumberRepository(seed).DeleteAsync(phoneNumberId);
+            var deleted = await new PhoneNumberRepository(seed).DeleteAsync(phoneNumberId, TestContext.Current.CancellationToken);
             deleted.Should().NotBeNull();
             deleted!.DeletedAt.Should().NotBeNull();
         }
@@ -183,10 +183,10 @@ public class PhoneNumberRepositoryTests
         await using var db = _fixture.CreateContext();
         var repository = new PhoneNumberRepository(db);
 
-        (await repository.GetByIdAsync(phoneNumberId)).Should().BeNull();
-        (await repository.GetAllAsync(userId)).Should().BeEmpty();
+        (await repository.GetByIdAsync(phoneNumberId, TestContext.Current.CancellationToken)).Should().BeNull();
+        (await repository.GetAllAsync(userId, TestContext.Current.CancellationToken)).Should().BeEmpty();
 
-        var row = await db.PhoneNumbers.IgnoreQueryFilters().SingleAsync(p => p.Id == phoneNumberId);
+        var row = await db.PhoneNumbers.IgnoreQueryFilters().SingleAsync(p => p.Id == phoneNumberId, cancellationToken: TestContext.Current.CancellationToken);
         row.DeletedAt.Should().NotBeNull();
     }
 
@@ -202,11 +202,11 @@ public class PhoneNumberRepositoryTests
                 .WithOwner(user.Id)
                 .WithNumber($"78{Guid.NewGuid():N}"[..9])
                 .Build());
-            await seed.SaveChangesAsync();
+            await seed.SaveChangesAsync(TestContext.Current.CancellationToken);
             userId = user.Id;
         }
 
         await using var db = _fixture.CreateContext();
-        (await new PhoneNumberRepository(db).GetDefaultAsync(userId)).Should().BeNull();
+        (await new PhoneNumberRepository(db).GetDefaultAsync(userId, TestContext.Current.CancellationToken)).Should().BeNull();
     }
 }

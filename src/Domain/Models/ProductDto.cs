@@ -8,10 +8,10 @@ namespace Domain.Models
     public class ProductDto
     {
         public Guid Id { get; set; }
-        public string Name { get; set; }
+        public required string Name { get; set; }
         public string? Description { get; set; }
-        public CategoryDto Category { get; set; }
-        public List<DesignDto> Designs { get; set; } = new List<DesignDto>();
+        public required CategoryDto Category { get; set; }
+        public required List<DesignDto> Designs { get; set; }
         public string? SizeGuide { get; set; }
         public decimal CostPrice { get; set; }
         public decimal SellingPrice { get; set; }

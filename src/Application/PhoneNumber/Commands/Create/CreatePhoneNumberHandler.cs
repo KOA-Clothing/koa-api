@@ -106,7 +106,7 @@ namespace Application.PhoneNumber.Commands.Create
                 Id = phoneNumber.Id,
                 Label = phoneNumber.Label,
                 PhoneNumber = phoneNumber.PhoneNo,
-                CountryCode = phoneNumber.CountryCode,
+                CountryCode = phoneNumber.CountryCode ?? "+94",
                 Type = phoneNumber.Type,
                 IsActive = phoneNumber.IsActive,
                 IsVerified = phoneNumber.IsVerified,
