@@ -1,8 +1,5 @@
 ﻿using Api.Extensions;
 using Application.Logs.Queries.GetPagedLogsResult;
-using Application.Product.Queries.GetPagedResult;
-using Domain.Enums;
-using Domain.Models.Filters;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
