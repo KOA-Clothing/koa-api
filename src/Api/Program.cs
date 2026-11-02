@@ -151,7 +151,6 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-
 // CORS policy
 var allowNextJsOrigin = "_allowNextJsOrigin";
 var rawOrigins = builder.Configuration["AllowedCorsOrigins"] ?? string.Empty;
