@@ -1,28 +1,5 @@
 using Amazon.S3;
-using Application.Address.Commands.Delete;
-using Application.Address.Commands.Update;
-using Application.Category.Commands.Create;
-using Application.Category.Queries.GetAll;
-using Application.PhoneNumber.Commands.ChangeDefault;
-using Application.PhoneNumber.Commands.Create;
-using Application.PhoneNumber.Commands.Delete;
-using Application.PhoneNumber.Commands.Update;
-using Application.PhoneNumber.Queries.GetAll;
-using Application.PhoneNumber.Queries.GetById;
-using Application.Sessions.Commands.CreateSession;
-using Application.Sessions.Commands.EndSession;
-using Application.Sessions.Commands.PendingSession;
-using Application.Sessions.Commands.RemoveSession;
-using Application.Sessions.Commands.RevokeSession;
-using Application.Storage.Queries.GetUploadUrl;
-using Application.Users.Commands.ChangeDefaultAddress;
-using Application.Users.Commands.CreateAddress;
 using Application.Users.Events.CreateUser;
-using Application.Users.Events.DeleteUser;
-using Application.Users.Events.UpdateUser;
-using Application.Users.Queries.GetAddressById;
-using Application.Users.Queries.GetAllAddresses;
-using Application.Users.Queries.Me;
 using Domain.Behaviors;
 using Domain.Configurations;
 using Domain.Interfaces;
@@ -43,7 +20,6 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Npgsql;
 using System.Security.Claims;
-using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -89,17 +65,10 @@ builder.Services.AddHealthChecks()
     .AddCheck<ClerkHealthCheck>(
         name: "clerk",
         tags: new[] { "ready", "external" })
-    .AddS3(
-        options =>
-        {
-            options.AccessKey = accessKey;
-            options.SecretKey = secretKey;
-            options.BucketName = builder.Configuration["Storage:BucketName"] ?? "koa-images";
-            options.S3Config = s3Config;
-        },
+    .AddCheck<S3HealthCheck>(
         name: "s3",
         tags: new[] { "ready", "external" },
-        timeout: TimeSpan.FromSeconds(3));
+        timeout: TimeSpan.FromSeconds(5));
 
 // Azure Communication Services Email configuration
 builder.Services.Configure<AzureEmailSettings>(
@@ -121,6 +90,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = ClaimTypes.NameIdentifier
         };
     });
+
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
