@@ -35,9 +35,9 @@ namespace Infrastructure.Repositories
                 .Where(pc => pc.CollectionId == collectionId
                          && pc.Product.DeletedAt == null
                          && pc.Product.IsActive)
+                .Include(pc => pc.Product.Category)
+                .Include(pc => pc.Product.ProductImages.Where(img => img.DeletedAt == null))
                 .Select(pc => pc.Product)
-                .Include(p => p.Category)
-                .Include(p => p.ProductImages.Where(img => img.DeletedAt == null))
                 .ToListAsync(ct);
         }
 
