@@ -94,5 +94,11 @@ namespace Infrastructure.Repositories
                 .Where(c => c.DeletedAt == null && c.IsActive)
                 .ToListAsync(ct);
         }
+
+        public async Task<bool> IsAssociatedWithNonDeletedProducts(Category category, CancellationToken ct = default)
+        {
+            return await _dbContext.Products
+                .AnyAsync(p => p.CategoryId == category.Id && p.DeletedAt == null, ct);
+        }
     }
 }

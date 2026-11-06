@@ -49,11 +49,16 @@ namespace Application.Category.Commands.Update
                 return Result<DeleteCategoryResponse>.Failure("Category not found.", ErrorCodes.ResourceNotFound);
             }
 
+            var isAssociatedWithProducts = await _categoryRepository.IsAssociatedWithNonDeletedProducts(current, ct);
+            if (isAssociatedWithProducts)
+            {
+                return Result<DeleteCategoryResponse>.Failure("Cannot delete a category associated with products.", ErrorCodes.OperationFailed);
+            }
+
             var deleted = await _categoryRepository.DeleteAsync(current, ct);
             if (deleted == null)
             {
                 return Result<DeleteCategoryResponse>.Failure("Failed to delete category.", ErrorCodes.OperationFailed);
-
             }
 
             if(!string.IsNullOrEmpty(deleted.SizeGuideUrl))

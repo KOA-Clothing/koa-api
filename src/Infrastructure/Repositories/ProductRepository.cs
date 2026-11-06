@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
 using Domain.Models.Filters;
 using Infrastructure.Persistence;
@@ -9,11 +10,15 @@ namespace Infrastructure.Repositories
     public class ProductRepository : IProductRepository
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IStorageService _storageService;
+
         public ProductRepository(
-            ApplicationDbContext dbContext
+            ApplicationDbContext dbContext,
+            IStorageService storageService
             )
         {
             _dbContext = dbContext;
+            _storageService = storageService;
         }
 
         public async Task<Product?> CreateAsync(Product product, CancellationToken ct = default)
@@ -29,11 +34,43 @@ namespace Infrastructure.Repositories
 
         public async Task<Product?> DeleteAsync(Product product, CancellationToken ct = default)
         {
-            // After implementing Products table
-            // check if any product is active under this category, if yes then refuse to delete
-            product.DeletedAt = DateTimeOffset.UtcNow;
+            var now = DateTimeOffset.UtcNow;
 
+            // delete base product
+            product.DeletedAt = now;
             _dbContext.Products.Update(product);
+
+            var variants = await _dbContext.ProductVariants
+                .Where(pv => pv.ProductId == product.Id && pv.DeletedAt == null)
+                .ToListAsync(ct);
+
+            // delete product variants
+            foreach (var variant in variants)
+            {
+                variant.DeletedAt = now;
+            }
+
+            // delete product images
+            var productImages = await _dbContext.ProductImages
+                .Where(pi => pi.ProductId == product.Id && pi.DeletedAt == null)
+                .ToListAsync(ct);
+
+            foreach (var image in productImages)
+            {
+                image.DeletedAt = now;
+                await _storageService.DeleteImageAsync(image.ImageUrl);
+            }
+
+            // delete product designs
+            var productDesigns = await _dbContext.ProductDesigns
+                .Where(pd => pd.ProductId == product.Id)
+                .ToListAsync(ct);
+
+            foreach (var design in productDesigns)
+            {
+                _dbContext.ProductDesigns.Remove(design);
+            }
+
             await _dbContext.SaveChangesAsync(ct);
             return product;
         }

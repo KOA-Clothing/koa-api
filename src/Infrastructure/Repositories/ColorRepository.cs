@@ -82,6 +82,12 @@ namespace Infrastructure.Repositories
             return (items, totalCount);
         }
 
+        public async Task<bool> IsAssociatedWithNonDeletedVariants(Color color, CancellationToken ct = default)
+        {
+            return await _dbContext.ProductVariants
+                .AnyAsync(pv => pv.ColorId == color.Id && pv.DeletedAt == null, ct);
+        }
+
         public async Task<Color?> UpdateAsync(Color color, CancellationToken ct = default)
         {
             color.UpdatedAt = DateTimeOffset.UtcNow;

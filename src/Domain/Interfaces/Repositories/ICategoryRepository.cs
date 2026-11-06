@@ -15,5 +15,6 @@ namespace Domain.Interfaces.Repositories
         Task<Category?> UpdateAsync(Category category, CancellationToken ct = default);
         Task<Category?> DeleteAsync(Category category, CancellationToken ct = default);
         Task<List<Category>> GetAllActive(CancellationToken ct = default);
+        Task<bool> IsAssociatedWithNonDeletedProducts(Category category, CancellationToken ct = default);
     }
 }

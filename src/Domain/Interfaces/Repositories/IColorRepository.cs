@@ -14,5 +14,6 @@ namespace Domain.Interfaces.Repositories
         Task<Color?> UpdateAsync(Color color, CancellationToken ct = default);
         Task<Color?> DeleteAsync(Color color, CancellationToken ct = default);
         Task<List<Color>> GetAllActiveAsync(CancellationToken ct = default);
+        Task<bool> IsAssociatedWithNonDeletedVariants(Color color, CancellationToken ct = default);
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Application.Category.Commands.Update;
 using Application.Product.Commands.ChangeProductGender;
+using Application.ProductVariant.Commands.Delete;
 using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Interfaces;

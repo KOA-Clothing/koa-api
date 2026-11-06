@@ -48,6 +48,12 @@ namespace Application.Color.Commands.Delete
                 return Result<DeleteColorResponse>.Failure("Color not found.", ErrorCodes.ResourceNotFound);
             }
 
+            var isAssociatedWithVariants = await _colorRepository.IsAssociatedWithNonDeletedVariants(current, ct);
+            if (isAssociatedWithVariants)
+            {
+                return Result<DeleteColorResponse>.Failure("Cannot delete a color associated with product variants.", ErrorCodes.OperationFailed);
+            }
+
             var deleted = await _colorRepository.DeleteAsync(current, ct);
             if (deleted == null)
             {
