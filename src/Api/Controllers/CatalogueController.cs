@@ -14,6 +14,7 @@ namespace Api.Controllers
 {
     [ApiController]
     [Route("api/v1/catalogue")]
+    [AllowAnonymous]
     public class CatalogueController : ControllerBase
     {
         private readonly IMediator _mediator;
