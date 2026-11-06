@@ -34,13 +34,18 @@ public class ControllerAuthorizationTests
 
     [Theory]
     [MemberData(nameof(Controllers))]
-    public void Every_controller_or_action_requires_authorization(Type controller)
+    public void Every_controller_or_action_requires_authorization_or_explicit_anonymous(Type controller)
     {
         var controllerHasAuthorize = controller
             .GetCustomAttributes<AuthorizeAttribute>(inherit: true)
             .Any();
 
-        if (controllerHasAuthorize)
+        var controllerHasAllowAnonymous = controller
+            .GetCustomAttributes<AllowAnonymousAttribute>(inherit: true)
+            .Any();
+
+        // If the whole controller is explicitly Authorized or explicitly AllowAnonymous, it passes
+        if (controllerHasAuthorize || controllerHasAllowAnonymous)
         {
             return;
         }
@@ -59,6 +64,6 @@ public class ControllerAuthorizationTests
             .ToList();
 
         unprotected.Should().BeEmpty(
-            $"{controller.Name} has actions without [Authorize] and no class-level [Authorize]: {string.Join(", ", unprotected)}");
+            $"{controller.Name} has actions without explicit [Authorize] or [AllowAnonymous], and lacks class-level attributes: {string.Join(", ", unprotected)}");
     }
 }

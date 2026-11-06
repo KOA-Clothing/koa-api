@@ -41,6 +41,52 @@ namespace Infrastructure.Repositories
                 .ToListAsync(ct);
         }
 
+        public async Task<(List<Product> Items, int TotalCount)> GetFeaturedProductsAsync(int pageIndex, int pageSize, CancellationToken ct = default)
+        {
+            var query = _dbContext.Products
+                .AsNoTracking()
+                .Where(p => p.DeletedAt == null && p.IsActive && p.IsFeatured);
+
+            var totalCount = await query.CountAsync(ct);
+            if (totalCount == 0)
+            {
+                return (new List<Product>(), 0);
+            }
+
+            var items = await query
+                .OrderByDescending(p => p.UpdatedAt)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .Include(p => p.Category)
+                .Include(p => p.ProductImages.Where(img => img.DeletedAt == null))
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+
+        public async Task<(List<Product> Items, int TotalCount)> GetDiscountedProductsAsync(int pageIndex, int pageSize, CancellationToken ct = default)
+        {
+            var query = _dbContext.Products
+                .AsNoTracking()
+                .Where(p => p.DeletedAt == null && p.IsActive && p.DiscountPercentage > 0);
+
+            var totalCount = await query.CountAsync(ct);
+            if (totalCount == 0)
+            {
+                return (new List<Product>(), 0);
+            }
+
+            var items = await query
+                .OrderByDescending(p => p.UpdatedAt)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .Include(p => p.Category)
+                .Include(p => p.ProductImages.Where(img => img.DeletedAt == null))
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+
         public async Task<Product?> GetProductByIdAsync(Guid productId, CancellationToken ct = default)
         {
             // Read-only aggregate for the product-details page. Everything the handler needs to
@@ -80,6 +126,28 @@ namespace Infrastructure.Repositories
                 .Include(p => p.Category)
                 .Include(p => p.ProductImages.Where(img => img.DeletedAt == null))
                 .OrderByDescending(p => p.CreatedAt)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+
+        public async Task<(List<Category> Items, int TotalCount)> GetCategoriesAsync(int pageIndex, int pageSize, CancellationToken ct = default)
+        {
+            var query = _dbContext.Categories
+                .AsNoTracking()
+                .Where(c => c.DeletedAt == null && c.IsActive);
+
+            var totalCount = await query.CountAsync(ct);
+            if (totalCount == 0)
+            {
+                return (new List<Category>(), 0);
+            }
+
+            var items = await query
+                .OrderByDescending(c => c.SortOrder)
+                .ThenByDescending(c => c.UpdatedAt)
                 .Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync(ct);
