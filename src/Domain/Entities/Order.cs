@@ -73,7 +73,7 @@ namespace Domain.Entities
 
         // Placeholders for future relationships
         // public ICollection<OrderAddress> OrderAddresses { get; set; } = new List<OrderAddress>();
-        // public ICollection<OrderStatusHistory> OrderStatusHistory { get; set; } = new List<OrderStatusHistory>();
-        // public ICollection<Payment> Payments { get; set; } = new List<Payment>();
+        public ICollection<OrderStatusHistory> OrderStatusHistory { get; set; } = new List<OrderStatusHistory>();
+        public ICollection<Payment> Payments { get; set; } = new List<Payment>();
     }
 }
