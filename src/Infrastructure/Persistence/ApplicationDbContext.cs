@@ -31,6 +31,8 @@ namespace Infrastructure.Persistence
         public DbSet<StockMovement> StockMovements { get; set; }
         public DbSet<Collection> Collections { get; set; }
         public DbSet<ProductCollection> ProductCollections { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
