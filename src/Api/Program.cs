@@ -103,6 +103,9 @@ builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<IEmailService, AzureEmailService>();
 builder.Services.AddHttpClient<IClerkSyncService, ClerkSyncService>();
 builder.Services.AddScoped<IStorageService, StorageService>();
+builder.Services.AddScoped<IHashingService, HashingService>();
+builder.Services.AddScoped<IOrderNumberGenerator, OrderNumberGenerator>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 // Register Repositories
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
@@ -120,6 +123,8 @@ builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<ICollectionRepository, CollectionRepository>();
 builder.Services.AddScoped<ICatalogueRepository, CatalogueRepository>();
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRespository>();
 
 // Add MediatR registration. A single assembly scan discovers all handlers.
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Application.Users.Events.CreateUser.CreateUserCommand).Assembly));

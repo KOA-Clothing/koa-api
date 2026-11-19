@@ -27,6 +27,21 @@ namespace Infrastructure.Repositories
             return await _dbContext.Inventories.FirstOrDefaultAsync(i => i.Id == inventoryId && i.DeletedAt == null, ct);
         }
 
+        public async Task<List<Inventory>> GetByIdsWithVariantAndProductAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+        {
+            return await _dbContext.Inventories
+                .Where(i => ids.Contains(i.Id))
+                .Include(i => i.Variant)
+                    .ThenInclude(v => v.Product)
+                        .ThenInclude(p => p.Category)
+                .Include(i => i.Variant)
+                    .ThenInclude(v => v.Product)
+                        .ThenInclude(p => p.ProductImages)
+                .Include(i => i.Variant)
+                    .ThenInclude(v => v.Color)
+                .ToListAsync(ct);
+        }
+
         public async Task<(IReadOnlyList<ProductVariant> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string search, InventoryFilter filter, CancellationToken ct = default)
         {
             // The inventory table's row is a single product variant, so the
@@ -101,6 +116,11 @@ namespace Infrastructure.Repositories
             _dbContext.Inventories.Update(inventory);
             await _dbContext.SaveChangesAsync(ct);
             return inventory;
+        }
+
+        public Task UpdateRangeAsync(IEnumerable<Inventory> inventories, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
         }
     }
 }

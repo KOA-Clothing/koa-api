@@ -1,6 +1,7 @@
 ﻿using Domain.Behaviors;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories;
+using Domain.Models;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System.Text;
 
 namespace Application.Users.Queries.GetAllAddresses
 {
-    public class GetAllAddressesQueryHandler : IRequestHandler<GetAllAddressesQuery, Result<List<GetAllAddressesResponse>>>
+    public class GetAllAddressesQueryHandler : IRequestHandler<GetAllAddressesQuery, Result<List<AddressDto>>>
     {
         private readonly IUserContext _userContext;
         private readonly IAddressRepository _addressRepository;
@@ -22,20 +23,21 @@ namespace Application.Users.Queries.GetAllAddresses
             _addressRepository = addressRepository;
         }
 
-        public async Task<Result<List<GetAllAddressesResponse>>> Handle(GetAllAddressesQuery request, CancellationToken ct)
+        public async Task<Result<List<AddressDto>>> Handle(GetAllAddressesQuery request, CancellationToken ct)
         {
             var userId = _userContext.GetUserId();
 
             if(userId == Guid.Empty)
             {
-                return Result<List<GetAllAddressesResponse>>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
+                return Result<List<AddressDto>>.Failure("Unauthorized.", ErrorCodes.Unauthorized);
             }
 
             var addresses = await _addressRepository.GetAllAsync(userId, ct);
 
-            List<GetAllAddressesResponse> response = addresses.Select(a => new GetAllAddressesResponse
+            List<AddressDto> response = addresses.Select(a => new AddressDto
             {
                 Id = a.Id,
+                Label = a.Label,
                 HouseNo = a.HouseNo,
                 AddressLine1 = a.AddressLine1,
                 AddressLine2 = a.AddressLine2,
@@ -49,7 +51,7 @@ namespace Application.Users.Queries.GetAllAddresses
                 UpdatedAt = a.UpdatedAt
             }).ToList();
 
-            return Result<List<GetAllAddressesResponse>>.Success(response);
+            return Result<List<AddressDto>>.Success(response);
         }
     }
 }

@@ -12,5 +12,8 @@ namespace Domain.Interfaces.Repositories
         Task<Inventory?> GetByIdAsync(Guid inventoryId, CancellationToken ct = default);
         Task<Inventory?> UpdateAsync(Inventory inventory, CancellationToken ct = default);
         Task<StockMovement?> AddStockMovementRecordAsync(StockMovement stockMovement, CancellationToken ct = default);
+
+        Task<List<Inventory>> GetByIdsWithVariantAndProductAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
+        Task UpdateRangeAsync(IEnumerable<Inventory> inventories, CancellationToken ct = default);
     }
 }
