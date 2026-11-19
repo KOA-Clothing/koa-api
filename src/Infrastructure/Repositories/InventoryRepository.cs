@@ -118,9 +118,47 @@ namespace Infrastructure.Repositories
             return inventory;
         }
 
-        public Task UpdateRangeAsync(IEnumerable<Inventory> inventories, CancellationToken ct = default)
+        public async Task<bool> TryReserveStockAsync(Guid inventoryId, int quantity, CancellationToken ct = default)
         {
-            throw new NotImplementedException();
+            // Single conditional UPDATE: the database evaluates availability and
+            // increments the reservation atomically, so concurrent orders cannot
+            // both reserve the same units.
+            var now = DateTimeOffset.UtcNow;
+
+            var rowsAffected = await _dbContext.Inventories
+                .Where(i => i.Id == inventoryId
+                         && i.DeletedAt == null
+                         && (i.Quantity - i.ReservedQuantity) >= quantity)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(i => i.ReservedQuantity, i => i.ReservedQuantity + quantity)
+                    .SetProperty(i => i.UpdatedAt, now), ct);
+
+            return rowsAffected == 1;
+        }
+
+        public async Task ConfirmReservedStockAsync(Guid inventoryId, int quantity, CancellationToken ct = default)
+        {
+            var now = DateTimeOffset.UtcNow;
+
+            await _dbContext.Inventories
+                .IgnoreQueryFilters()
+                .Where(i => i.Id == inventoryId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(i => i.Quantity, i => Math.Max(0, i.Quantity - quantity))
+                    .SetProperty(i => i.ReservedQuantity, i => Math.Max(0, i.ReservedQuantity - quantity))
+                    .SetProperty(i => i.UpdatedAt, now), ct);
+        }
+
+        public async Task ReleaseReservedStockAsync(Guid inventoryId, int quantity, CancellationToken ct = default)
+        {
+            var now = DateTimeOffset.UtcNow;
+
+            await _dbContext.Inventories
+                .IgnoreQueryFilters()
+                .Where(i => i.Id == inventoryId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(i => i.ReservedQuantity, i => Math.Max(0, i.ReservedQuantity - quantity))
+                    .SetProperty(i => i.UpdatedAt, now), ct);
         }
     }
 }

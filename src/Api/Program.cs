@@ -8,6 +8,7 @@ using Domain.Interfaces.Repositories;
 using FluentValidation;
 using Infrastructure.Clerk;
 using Api.Health;
+using Infrastructure.BackgroundJobs;
 using Infrastructure.Health;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
@@ -106,6 +107,7 @@ builder.Services.AddScoped<IStorageService, StorageService>();
 builder.Services.AddScoped<IHashingService, HashingService>();
 builder.Services.AddScoped<IOrderNumberGenerator, OrderNumberGenerator>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Register Repositories
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
@@ -125,6 +127,9 @@ builder.Services.AddScoped<ICollectionRepository, CollectionRepository>();
 builder.Services.AddScoped<ICatalogueRepository, CatalogueRepository>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRespository>();
+
+// Releases stock for orders whose payment reservation window has elapsed.
+builder.Services.AddHostedService<OrderReservationCleanupService>();
 
 // Add MediatR registration. A single assembly scan discovers all handlers.
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Application.Users.Events.CreateUser.CreateUserCommand).Assembly));

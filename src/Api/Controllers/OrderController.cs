@@ -1,5 +1,6 @@
 ﻿using Api.Extensions;
 using Application.Design.Commands.Create;
+using Application.Orders.Commands.CancelPendingOrder;
 using Application.Orders.Commands.PlaceOrder;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -22,6 +23,18 @@ namespace Api.Controllers
         [HttpPost]
         public async Task<IActionResult> PlaceOrder([FromBody] PlaceOrderCommand command, CancellationToken ct)
         {
+            var result = await _mediator.Send(command, ct);
+            return result.ToActionResult();
+        }
+
+        /// <summary>
+        /// Cancels a pending order and releases its reserved stock immediately.
+        /// Called when PayHere redirects the customer back to cancel_url.
+        /// </summary>
+        [HttpPost("{orderId:guid}/cancel")]
+        public async Task<IActionResult> CancelPendingOrder(Guid orderId, CancellationToken ct)
+        {
+            var command = new CancelPendingOrderCommand(orderId);
             var result = await _mediator.Send(command, ct);
             return result.ToActionResult();
         }

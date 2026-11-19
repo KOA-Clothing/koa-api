@@ -51,6 +51,13 @@ namespace Domain.Entities
         [Column("notes", TypeName = "text")]
         public string? Notes { get; set; }
 
+        /// <summary>
+        /// Time at which the payment reservation expires and the order may be cancelled.
+        /// Null once payment has been confirmed or the reservation has been released.
+        /// </summary>
+        [Column("reserved_until")]
+        public DateTimeOffset? ReservedUntil { get; set; }
+
         [StringLength(255)]
         [Column("cancel_reason")]
         public string? CancelReason { get; set; }

@@ -441,6 +441,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("payment_status");
 
+                    b.Property<DateTimeOffset?>("ReservedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reserved_until");
+
                     b.Property<decimal>("ShippingFee")
                         .HasColumnType("decimal(10, 2)")
                         .HasColumnName("shipping_fee");
@@ -475,6 +479,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("PaymentStatus")
                         .HasDatabaseName("ix_orders_payment_status");
+
+                    b.HasIndex("ReservedUntil")
+                        .HasDatabaseName("ix_orders_reserved_until_pending")
+                        .HasFilter("\"status\" = 1");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_orders_status");

@@ -24,6 +24,12 @@ namespace Infrastructure.Persistence.Configurations
             builder.HasIndex(o => o.PaymentStatus)
                    .HasDatabaseName("ix_orders_payment_status");
 
+            // Partial index backing the reservation-cleanup query. Only PENDING
+            // reservations with an expiry need to be scanned by the worker.
+            builder.HasIndex(o => o.ReservedUntil)
+                   .HasDatabaseName("ix_orders_reserved_until_pending")
+                   .HasFilter("\"status\" = 1");
+
             builder.HasOne(o => o.DeliveryAddress)
                    .WithMany() // No navigation property needed on the Address side
                    .HasForeignKey(o => o.AddressId)

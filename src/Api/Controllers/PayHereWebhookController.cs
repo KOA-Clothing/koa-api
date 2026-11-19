@@ -1,12 +1,14 @@
 ﻿using Application.Payments.Commands.ProcessPayHereWebhook;
 using Domain.Models.Payments;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
 namespace Api.Controllers
 {
     [ApiController]
+    [AllowAnonymous]
     [Route("api/webhooks/payhere")]
     public class PayHereWebhookController : ControllerBase
     {
