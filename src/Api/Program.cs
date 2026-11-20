@@ -1,4 +1,5 @@
 using Amazon.S3;
+using Api.Health;
 using Application.Users.Events.CreateUser;
 using Domain.Behaviors;
 using Domain.Configurations;
@@ -6,9 +7,8 @@ using Domain.Interfaces;
 using Domain.Interfaces.Clerk;
 using Domain.Interfaces.Repositories;
 using FluentValidation;
-using Infrastructure.Clerk;
-using Api.Health;
 using Infrastructure.BackgroundJobs;
+using Infrastructure.Clerk;
 using Infrastructure.Health;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
@@ -16,6 +16,7 @@ using Infrastructure.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -204,6 +205,13 @@ builder.Services.AddCors(options =>
                 return false;
             });
         });
+});
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 
 var app = builder.Build();

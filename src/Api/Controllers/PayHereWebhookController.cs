@@ -9,47 +9,71 @@ namespace Api.Controllers
 {
     [ApiController]
     [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
     [Route("api/webhooks/payhere")]
     public class PayHereWebhookController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ILogger<PayHereWebhookController> _logger;
 
-        public PayHereWebhookController(IMediator mediator)
+        public PayHereWebhookController(
+            IMediator mediator, 
+            ILogger<PayHereWebhookController> logger)
         {
             _mediator = mediator;
+            _logger = logger;
         }
 
         [HttpPost]
         [Consumes("application/x-www-form-urlencoded")]
-        public async Task<IActionResult> HandleWebhook([FromForm] PayHereNotifyRequest request)
+        public async Task<IActionResult> HandleWebhook(CancellationToken ct)
         {
-            // Serialize the form data for debugging before passing to Application layer
-            var rawPayload = JsonSerializer.Serialize(Request.Form.ToDictionary(x => x.Key, x => x.Value.ToString()));
+            var form = await Request.ReadFormAsync(ct);
+            var formDict = form.ToDictionary(k => k.Key, v => v.Value.ToString());
+            var rawPayload = JsonSerializer.Serialize(formDict);
+
+            _logger.LogInformation("PayHere webhook received: {Payload}", rawPayload);
+
+            var merchantId = form["merchant_id"].ToString();
+            var orderId = form["order_id"].ToString();
+            var paymentId = form["payment_id"].ToString();
+            var payhereAmount = form["payhere_amount"].ToString();
+            var payhereCurrency = form["payhere_currency"].ToString();
+            var md5Sig = form["md5sig"].ToString();
+
+            if (!int.TryParse(form["status_code"].ToString(), out var statusCode))
+            {
+                _logger.LogWarning("PayHere webhook missing or invalid status_code: {Payload}", rawPayload);
+                return BadRequest("Invalid status_code.");
+            }
 
             var command = new ProcessPayHereWebhookCommand(
-                request.MerchantId,
-                request.OrderId,
-                request.PaymentId,
-                request.PayhereAmount,
-                request.PayhereCurrency,
-                request.StatusCode,
-                request.Md5Sig,
-                request.Method,
-                request.StatusMessage,
-                request.CardNo,
-                request.CustomerToken,
+                merchantId,
+                orderId,
+                paymentId,
+                payhereAmount,
+                payhereCurrency,
+                statusCode,
+                md5Sig,
+                NullIfEmpty(form["method"].ToString()),
+                NullIfEmpty(form["status_message"].ToString()),
+                NullIfEmpty(form["card_no"].ToString()),
+                NullIfEmpty(form["customer_token"].ToString()),
                 rawPayload
             );
 
-            // Await the task. PayHere expects a 200 OK only after successful validation and storage.
-            var success = await _mediator.Send(command);
+            var success = await _mediator.Send(command, ct);
 
             if (!success)
             {
+                _logger.LogWarning("PayHere webhook rejected for OrderId {OrderId}", orderId);
                 return BadRequest("Invalid signature or missing order.");
             }
 
             return Ok();
         }
+
+        private static string? NullIfEmpty(string value) =>
+            string.IsNullOrWhiteSpace(value) ? null : value;
     }
 }

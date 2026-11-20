@@ -1,4 +1,5 @@
-﻿using Application.Payments.Queries.GetCheckoutHash;
+﻿using Api.Extensions;
+using Application.Payments.Queries.GetCheckoutHash;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ namespace Api.Controllers
 {
     [ApiController]
     [Route("api/v1/payments")]
-    [Authorize(Roles = "customer")]
+    //[Authorize(Roles = "customer")]
     public class PaymentController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -22,7 +23,7 @@ namespace Api.Controllers
         {
             var query = new GetCheckoutHashQuery(orderId);
             var response = await _mediator.Send(query, ct);
-            return Ok(response);
+            return response.ToActionResult();
         }
     }
 }

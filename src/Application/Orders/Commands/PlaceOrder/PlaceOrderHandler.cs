@@ -1,4 +1,5 @@
-﻿using Domain.Behaviors;
+﻿using Application.Orders;
+using Domain.Behaviors;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
@@ -227,7 +228,7 @@ namespace Application.Orders.Commands.PlaceOrder
                 await _orderRepository.AddAsync(order, ct);
                 await _unitOfWork.CommitAsync(ct);
 
-                return Result<OrderDto>.Success(MapToDto(order, address));
+                return Result<OrderDto>.Success(OrderDtoMapper.ToDto(order, address));
             }
             catch
             {
@@ -274,48 +275,6 @@ namespace Application.Orders.Commands.PlaceOrder
                 return Result<Domain.Entities.Address>.Failure("Failed to save the new shipping address.", ErrorCodes.InternalError);
             }
             return Result<Domain.Entities.Address>.Success(savedAddress);
-        }
-
-        private static OrderDto MapToDto(Order order, Domain.Entities.Address address)
-        {
-            return new OrderDto
-            {
-                Id = order.Id,
-                OrderNumber = order.OrderNumber,
-                UserId = order.UserId,
-                Status = order.Status,
-                PaymentStatus = order.PaymentStatus,
-                Subtotal = order.Subtotal,
-                DiscountAmount = order.DiscountAmount,
-                ShippingFee = order.ShippingFee,
-                TaxAmount = order.TaxAmount,
-                TotalAmount = order.TotalAmount,
-                Notes = order.Notes,
-                CancelReason = order.CancelReason,
-                CreatedAt = order.CreatedAt,
-                DeliveryAddress = new AddressDto
-                {
-                    Id = address.Id,
-                    Label = address.Label,
-                    HouseNo = address.HouseNo,
-                    AddressLine1 = address.AddressLine1,
-                    AddressLine2 = address.AddressLine2,
-                    City = address.City,
-                    Province = address.Province,
-                    Zipcode = address.Zipcode,
-                    Country = address.Country
-                },
-                OrderItems = order.OrderItems.Select(item => new OrderItemDto
-                {
-                    Id = item.Id,
-                    InventoryId = item.InventoryId ?? Guid.Empty,
-                    Quantity = item.Quantity,
-                    UnitPrice = item.UnitPrice,
-                    DiscountAmount = item.DiscountAmount,
-                    TotalPrice = item.TotalPrice,
-                    CreatedAt = item.CreatedAt
-                }).ToList()
-            };
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Domain.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace Infrastructure.Services
@@ -18,8 +19,10 @@ namespace Infrastructure.Services
 
         public string GenerateCheckoutHash(string merchantId, string merchantSecret, string orderId, decimal amount, string currency)
         {
-            // Amount must be formatted to 2 decimal places
-            string amountFormatted = amount.ToString("F2");
+            // Amount must be formatted to 2 decimal places with a dot decimal
+            // separator, matching the `toFixed(2)` string the browser sends.
+            // Invariant culture keeps this stable on a comma-decimal server.
+            string amountFormatted = amount.ToString("F2", CultureInfo.InvariantCulture);
             string hashedSecret = _hashingService.GetMd5(merchantSecret);
             return _hashingService.GetMd5($"{merchantId}{orderId}{amountFormatted}{currency}{hashedSecret}");
         }
